@@ -1,5 +1,13 @@
 # Alterações
 
+## 2026-11-28 (cronograma automático)
+
+### Adicionado
+
+- **Montar cronograma automaticamente** (`POST /api/v1/schedule/generate`, botão no Cronograma): distribui os vídeos pendentes dos cursos (com a duração deles) e os tópicos pendentes dos mapas de roadmap (minutos por tópico à escolha) pelos dias da semana, sem passar do tempo livre de cada dia. As fontes se alternam, então o dia mistura vídeo e tópico; um item maior que o dia entra sozinho num dia vazio; dias com 0 minuto ficam livres. Você escolhe as fontes, de 1 a 8 semanas e os minutos de segunda a domingo. Não repete o que já está agendado, e "substituir o plano automático anterior" refaz só o que foi gerado e não concluído (o concluído e o que você adicionou à mão ficam).
+- Itens do cronograma agora podem ser **tópicos de mapa**: concluir o item conclui o tópico no mapa e vice-versa.
+- Migração `0006`.
+
 ## 2026-11-28 (mapas no estilo roadmap.sh)
 
 ### Adicionado

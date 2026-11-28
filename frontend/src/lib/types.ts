@@ -322,13 +322,15 @@ export interface Gamification {
 export interface ScheduleItem {
   id: number;
   date: string;
-  kind: "video" | "free";
+  kind: "video" | "map" | "free";
   title: string;
   planned_minutes: number;
   done: boolean;
   video_id: number | null;
   course_id: number | null;
   thumbnail_url: string | null;
+  map_id: number | null;
+  node_id: string | null;
 }
 
 export interface ScheduleDay {

@@ -20,6 +20,11 @@ def add_item(data: schemas.ScheduleCreate, db: Db, user: CurrentUser):
     return service.add(db, user, data)
 
 
+@router.post("/generate", response_model=schemas.ScheduleGenerated, status_code=status.HTTP_201_CREATED)
+def generate(data: schemas.ScheduleGenerate, db: Db, user: CurrentUser):
+    return service.generate(db, user, data)
+
+
 @router.patch("/{item_id}", response_model=schemas.ScheduleRead)
 def update_item(item_id: int, data: schemas.ScheduleUpdate, db: Db, user: CurrentUser):
     return service.update(db, user, item_id, data)

@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { Check, ChevronLeft, ChevronRight, Plus, Trash2 } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Plus, Sparkles, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { Button, Empty, ErrorNote, Loaded, Modal, PageHeader, SelectField, TextField, useAction } from "../components/ui";
 import { api, queryString } from "../lib/api";
 import { formatMinutes, today } from "../lib/format";
 import { mondayOf, shiftWeek, weekdayLabel, weekRangeLabel } from "../lib/schedule";
-import type { Course, ScheduleDay, ScheduleItem, ScheduleWeek, Video } from "../lib/types";
+import type { Course, RoadmapMapSummary, ScheduleDay, ScheduleItem, ScheduleWeek, Video } from "../lib/types";
 
 function AddForm({ date, onDone }: { date: string; onDone: () => void }) {
   const [mode, setMode] = useState<"video" | "free">("video");
@@ -79,12 +79,128 @@ function AddForm({ date, onDone }: { date: string; onDone: () => void }) {
   );
 }
 
+const WEEKDAY_NAMES = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+const DEFAULT_MINUTES = [90, 90, 90, 90, 90, 60, 0];
+
+function GenerateForm({ onDone }: { onDone: (created: number) => void }) {
+  const courses = useQuery({ queryKey: ["courses"], queryFn: () => api.get<Course[]>("/courses") });
+  const maps = useQuery({ queryKey: ["maps"], queryFn: () => api.get<RoadmapMapSummary[]>("/maps") });
+  const [minutes, setMinutes] = useState<number[]>(DEFAULT_MINUTES);
+  const [off, setOff] = useState<{ course: Set<number>; map: Set<number> }>({ course: new Set(), map: new Set() });
+  const generate = useAction((values: Record<string, unknown>) => api.post<{ created: number }>("/schedule/generate", values));
+
+  const usableCourses = (courses.data ?? []).filter((course) => course.total_videos > course.completed_videos);
+  const usableMaps = (maps.data ?? []).filter((map) => map.progress.total > map.progress.done);
+  const total = minutes.reduce((sum, value) => sum + value, 0);
+
+  function toggle(kind: "course" | "map", id: number) {
+    setOff((current) => {
+      const next = new Set(current[kind]);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return { ...current, [kind]: next };
+    });
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    generate.mutate(
+      {
+        start: today(),
+        weeks: Number(form.get("weeks")),
+        minutes_per_day: minutes,
+        topic_minutes: Number(form.get("topic_minutes")),
+        replace: form.get("replace") === "on",
+        course_ids: usableCourses.filter((course) => !off.course.has(course.id)).map((course) => course.id),
+        map_ids: usableMaps.filter((map) => !off.map.has(map.id)).map((map) => map.id),
+      },
+      { onSuccess: (result) => onDone((result as { created: number }).created) },
+    );
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-5">
+      <p className="text-[13px] text-muted">
+        O app distribui os <strong>vídeos pendentes</strong> dos seus cursos e os <strong>tópicos pendentes</strong> dos seus mapas pelos dias, sem passar do tempo que você tem em cada um.
+      </p>
+      <fieldset>
+        <legend className="mb-2 text-[13px] font-medium text-muted">O que entra no cronograma</legend>
+        {usableCourses.length + usableMaps.length === 0 ? (
+          <Empty action={<Link to="/aulas" className="text-accent-ink underline">Abrir a Biblioteca</Link>}>Nada pendente: cadastre cursos com vídeos ou importe um mapa.</Empty>
+        ) : (
+          <ul className="max-h-40 space-y-1.5 overflow-auto rounded-lg border border-line p-2">
+            {usableCourses.map((course) => (
+              <li key={`c${course.id}`}>
+                <label className="flex items-center gap-2 text-[13px]">
+                  <input type="checkbox" checked={!off.course.has(course.id)} onChange={() => toggle("course", course.id)} />
+                  <span className="min-w-0 truncate">{course.title}</span>
+                  <span className="ml-auto shrink-0 text-[11.5px] text-faint">{course.total_videos - course.completed_videos} vídeos</span>
+                </label>
+              </li>
+            ))}
+            {usableMaps.map((map) => (
+              <li key={`m${map.id}`}>
+                <label className="flex items-center gap-2 text-[13px]">
+                  <input type="checkbox" checked={!off.map.has(map.id)} onChange={() => toggle("map", map.id)} />
+                  <span className="min-w-0 truncate">{map.title}</span>
+                  <span className="ml-auto shrink-0 text-[11.5px] text-faint">{map.progress.total - map.progress.done} tópicos</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        )}
+      </fieldset>
+      <fieldset>
+        <legend className="mb-2 text-[13px] font-medium text-muted">Minutos livres por dia ({formatMinutes(total)} por semana)</legend>
+        <div className="grid grid-cols-7 gap-1.5">
+          {WEEKDAY_NAMES.map((name, index) => (
+            <label key={name} className="block text-center text-[11.5px] text-faint">
+              {name}
+              <input
+                type="number"
+                min={0}
+                max={1440}
+                step={15}
+                aria-label={`Minutos livres na ${name}`}
+                value={minutes[index]}
+                onChange={(event) => setMinutes((current) => current.map((value, position) => (position === index ? Math.max(0, Math.min(1440, Number(event.target.value) || 0)) : value)))}
+                className="control mt-1 px-1 text-center"
+              />
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <SelectField label="Semanas a planejar" name="weeks" defaultValue="2" choices={[1, 2, 3, 4, 6, 8].map((n) => [String(n), n === 1 ? "1 semana" : `${n} semanas`])} />
+        <TextField label="Minutos por tópico de mapa" name="topic_minutes" type="number" min={1} max={480} defaultValue={30} required hint="Os vídeos usam a duração deles." />
+      </div>
+      <label className="flex items-start gap-2 text-[13px] text-muted">
+        <input type="checkbox" name="replace" defaultChecked className="mt-0.5" />
+        <span>Substituir o plano automático anterior (o que você já concluiu e o que adicionou à mão ficam).</span>
+      </label>
+      <ErrorNote error={generate.error} />
+      <div className="flex justify-end">
+        <Button variant="primary" type="submit" disabled={generate.isPending || total === 0 || usableCourses.length + usableMaps.length === 0}>
+          <Sparkles size={14} /> {generate.isPending ? "Montando..." : "Montar cronograma"}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
 function ItemRow({ item, weekDays }: { item: ScheduleItem; weekDays: string[] }) {
   const toggle = useAction((done: boolean) => api.patch(`/schedule/${item.id}`, { done }));
   const move = useAction((date: string) => api.patch(`/schedule/${item.id}`, { date }));
   const remove = useAction(() => api.delete(`/schedule/${item.id}`));
-  const title = item.kind === "video" && item.course_id && item.video_id ? (
-    <Link to={`/aulas/curso/${item.course_id}/video/${item.video_id}`} className={`hover:text-accent-ink ${item.done ? "text-faint line-through" : ""}`}>
+  const target =
+    item.kind === "video" && item.course_id && item.video_id
+      ? `/aulas/curso/${item.course_id}/video/${item.video_id}`
+      : item.kind === "map" && item.map_id
+        ? `/roadmaps/mapa/${item.map_id}`
+        : null;
+  const title = target ? (
+    <Link to={target} className={`hover:text-accent-ink ${item.done ? "text-faint line-through" : ""}`}>
       {item.title}
     </Link>
   ) : (
@@ -106,7 +222,7 @@ function ItemRow({ item, weekDays }: { item: ScheduleItem; weekDays: string[] })
       <div className="min-w-0 flex-1">
         <p className="text-[13px] leading-snug [overflow-wrap:anywhere]">{title}</p>
         <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11.5px] text-faint">
-          <span>{item.kind === "video" ? "Vídeo" : "Atividade"}</span>
+          <span>{item.kind === "video" ? "Vídeo" : item.kind === "map" ? "Tópico do mapa" : "Atividade"}</span>
           <span>{formatMinutes(item.planned_minutes)}</span>
         </p>
         <div className="mt-1.5 flex items-center gap-1 opacity-100 sm:opacity-0 sm:transition-opacity sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
@@ -167,6 +283,8 @@ export function SchedulePage() {
   const now = today();
   const [start, setStart] = useState(mondayOf(now));
   const [adding, setAdding] = useState<string | null>(null);
+  const [generating, setGenerating] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const query = useQuery({
     queryKey: ["schedule", start],
     queryFn: () => api.get<ScheduleWeek>(`/schedule${queryString({ week_start: start })}`),
@@ -177,7 +295,10 @@ export function SchedulePage() {
         title="Cronograma"
         description="Planeje a semana: escolha vídeos da Biblioteca ou outras atividades para cada dia e acompanhe o que já fez."
         action={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="primary" onClick={() => setGenerating(true)}>
+              <Sparkles size={14} /> Montar automaticamente
+            </Button>
             <Button aria-label="Semana anterior" onClick={() => setStart(shiftWeek(start, -1))}>
               <ChevronLeft size={16} />
             </Button>
@@ -190,6 +311,22 @@ export function SchedulePage() {
           </div>
         }
       />
+      {notice && (
+        <p role="status" className="mb-4 rounded-lg border border-accent/40 bg-accent/10 px-4 py-2.5 text-[13px]">
+          {notice}
+        </p>
+      )}
+      {generating && (
+        <Modal title="Montar cronograma automaticamente" onClose={() => setGenerating(false)}>
+          <GenerateForm
+            onDone={(created) => {
+              setGenerating(false);
+              setStart(mondayOf(now));
+              setNotice(created ? `${created} ${created === 1 ? "item adicionado" : "itens adicionados"} ao cronograma.` : "Nada novo para agendar: tudo o que estava pendente já está no cronograma.");
+            }}
+          />
+        </Modal>
+      )}
       <Loaded query={query}>
         {(week) => {
           const days = week.days.map((day) => day.date);

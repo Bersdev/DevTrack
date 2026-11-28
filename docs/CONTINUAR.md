@@ -2,6 +2,10 @@
 
 Atualizado em 2026-11-28. **Fases 1 a 6 implementadas, testadas e validadas no navegador local. Nada commitado nem enviado.** Falta: o estudante pedir a publicação, criar `YOUTUBE_API_KEY` na Vercel e conferir o player em produção (a CSP nova só vale lá).
 
+## Em andamento (2026-11-28): cronograma automático
+
+Pedido: "o app monta o cronograma de acordo com os cursos e o meu roadmap". Projeto: `POST /schedule/generate` {start, weeks (1-8), minutes_per_day[7] (seg..dom), course_ids?, map_ids?, topic_minutes (padrão 30), replace}. Planejador puro `schedule/planner.py` (preenche cada dia até o orçamento, alterna entre fontes, item maior que o dia entra sozinho num dia vazio, dia com 0 min é pulado). Fontes: vídeos pendentes dos cursos (minutos = duração) e tópicos pendentes dos mapas (ordem por y,x; `topic_minutes`). Não duplica o que já está agendado; `replace` apaga o plano automático anterior não concluído. `ScheduleItem` ganha `map_id`, `map_node_id`, `auto` (migração 0006); item de mapa conclui o tópico do mapa e vice-versa. Front: botão "Montar automaticamente" no Cronograma (fontes, semanas, minutos por dia, minutos por tópico). Status: ver `git log`/testes `backend/tests/test_schedule_plan.py`.
+
 ## Resumo do que foi feito
 
 - Fase 1: backend da Biblioteca (cursos com tecnologia e vídeos, playlist, progresso). Fase 2: telas `/aulas`, curso e vídeo com player. Fase 3: menu superior e Início com "Continue de onde parou". Fase 4: Cronograma semanal (`/cronograma`, módulo `schedule`, migração 0004). Fase 5: Desempenho (`/desempenho`, `GET /library/performance`). Fase 6: documentação.
