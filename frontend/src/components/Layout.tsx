@@ -28,6 +28,9 @@ import { EXPERIENCE } from "../lib/labels";
 import type { Gamification, Settings } from "../lib/types";
 import { GlobalSearch } from "./Search";
 
+// Páginas de texto e formulário ficam numa coluna legível; o resto ocupa a tela toda.
+const NARROW = ["/diario", "/perfil", "/configuracoes"];
+
 type NavEntry = [string, string, ComponentType<{ size?: number }>];
 
 const MAIN: NavEntry[] = [
@@ -294,7 +297,7 @@ export function Layout() {
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-30 border-b border-line bg-canvas/85 backdrop-blur">
-        <div className="mx-auto flex h-[60px] max-w-[1440px] items-center gap-3 px-4 sm:px-6 xl:px-6 2xl:gap-4 2xl:px-8">
+        <div className="flex h-[60px] items-center gap-3 px-4 sm:px-6 xl:px-6 2xl:gap-4 2xl:px-8">
           <Link to="/" aria-label="DevTrack, início" className="shrink-0">
             <Logo />
           </Link>
@@ -348,7 +351,7 @@ export function Layout() {
       )}
 
       <main className="px-4 py-6 sm:px-6 lg:py-8 xl:px-8">
-        <div className="rise mx-auto max-w-[1280px]" key={location.pathname}>
+        <div className={`rise ${NARROW.some((path) => location.pathname.startsWith(path)) ? "mx-auto max-w-[1100px]" : ""}`} key={location.pathname}>
           <Outlet />
         </div>
       </main>

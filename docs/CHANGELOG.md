@@ -4,6 +4,7 @@
 
 ### Corrigido
 
+- Dashboard e demais telas agora ocupam a largura toda da tela (antes ficavam numa coluna centralizada de 1280 px). Só Diário, Perfil e Configurações mantêm uma coluna mais estreita, para ficarem legíveis.
 - Desktop entre 1280 e 1535 px: o menu superior não cabia e criava uma barra de rolagem horizontal na página. Abaixo de 1536 px os itens ficam só com texto e a busca fica mais estreita.
 - Celular: campos de texto com menos de 16 px faziam o iPhone dar zoom ao tocar, e a página ficava mexendo. Agora têm 16 px em telas menores que 1024 px.
 - Trava `overflow-x: clip` em `html` e `body`: nenhum elemento consegue mais alargar a página.
