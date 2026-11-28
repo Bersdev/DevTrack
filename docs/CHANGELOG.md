@@ -5,7 +5,7 @@
 ### Alterado
 
 - Projeto na Vercel renomeado para `devtrack`; o site agora fica em **https://devtrack-estudos.vercel.app** (o endereço antigo redireciona para ele). `FRONTEND_URL` atualizada.
-- Caminhos padrão locais: banco em `%LOCALAPPDATA%\DevTrack\devtrack.db` e ambiente virtual em `%LOCALAPPDATA%\DevTrackenv`. Documentação, exercícios, nome do projeto de exemplo nos testes e `CLAUDE.md` atualizados.
+- Caminhos padrão locais: banco em `%LOCALAPPDATA%\DevTrack\devtrack.db` e ambiente virtual em `%LOCALAPPDATA%\DevTrackenv`. Documentação, exercícios, nome do projeto de exemplo nos testes e `CLAUDE.md` atualizados.
 - Pendente (feito pelo dono): renomear o repositório no GitHub para `DevTrack` e a pasta do projeto no computador.
 
 ## 2026-11-28 (cronograma automático: plano completo)
