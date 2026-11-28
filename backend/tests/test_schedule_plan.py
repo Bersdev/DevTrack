@@ -182,7 +182,7 @@ def test_entradas_invalidas(client, other_client):
     assert _gerar(client, minutes_per_day=[60] * 6).status_code == 422
     assert _gerar(client, minutes_per_day=[2000] + [60] * 6).status_code == 422
     assert _gerar(client, weeks=0).status_code == 422
-    assert _gerar(client, weeks=9).status_code == 422
+    assert _gerar(client, weeks=105).status_code == 422
     assert _gerar(client, start="ontem").status_code == 422
     assert _gerar(client, topic_minutes=0).status_code == 422
     assert _gerar(client, course_ids=[99999]).status_code == 404
@@ -198,3 +198,26 @@ def test_sem_nada_para_estudar_explica(client):
 
 def test_geracao_exige_login(anonymous):
     assert anonymous.post(f"{SCHEDULE}/generate", json={"start": SEGUNDA, "weeks": 1, "minutes_per_day": UM_POR_DIA}).status_code == 401
+
+
+def test_resumo_diz_quanto_foi_distribuido_e_quando_acaba(client):
+    _curso(client, [60] * 10)  # 10 h de aulas
+    resposta = _gerar(client, weeks=1).json()  # 5 dias de 60 min por semana
+    assert resposta["created"] == 5 and resposta["planned_minutes"] == 300
+    assert resposta["left_over_minutes"] == 300  # as outras 5 h não cabem numa semana
+    assert resposta["first_date"] == "2026-11-30" and resposta["last_date"] == "2026-12-04"
+
+
+def test_planeja_ate_terminar_em_muitas_semanas(client):
+    _curso(client, [60] * 20)  # 20 h
+    resposta = _gerar(client, weeks=4).json()
+    assert resposta["left_over_minutes"] == 0 and resposta["created"] == 20
+    assert resposta["last_date"] == "2026-12-25"  # 4 semanas de 5 dias
+    assert _gerar(client, weeks=104).status_code == 201
+
+
+def test_resumo_quando_nada_novo_cabe(client):
+    _curso(client, [30, 30])
+    _gerar(client)
+    segunda = _gerar(client).json()
+    assert segunda["created"] == 0 and segunda["planned_minutes"] == 0 and segunda["first_date"] is None and segunda["last_date"] is None

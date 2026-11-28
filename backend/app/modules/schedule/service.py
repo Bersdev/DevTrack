@@ -145,10 +145,12 @@ def generate(db: Session, user: User, data: schemas.ScheduleGenerate) -> dict:
 
     sources: list[list[Entry]] = []
     candidates = 0
+    to_place = 0
     for course in courses:
         pending = [video for video in course.videos if video.completed_at is None]
         candidates += len(pending)
         queue = [Entry(("video", video.id), video.duration_minutes or data.topic_minutes, video) for video in pending if video.id not in scheduled_videos]
+        to_place += sum(entry.minutes for entry in queue)
         if queue:
             sources.append(queue)
     for record in maps:
@@ -160,18 +162,29 @@ def generate(db: Session, user: User, data: schemas.ScheduleGenerate) -> dict:
         pending = [n for n in nodes if progress.get(n["id"]) not in ("done", "skipped")]
         candidates += len(pending)
         queue = [Entry(("map", record.id, n["id"]), data.topic_minutes, n) for n in pending if (record.id, n["id"]) not in scheduled_nodes]
+        to_place += sum(entry.minutes for entry in queue)
         if queue:
             sources.append(queue)
     if candidates == 0:
         raise ValidationFailed("Não há nada para estudar: cadastre cursos com vídeos ou importe um mapa de roadmap.")
 
     days = [(start + timedelta(days=offset), data.minutes_per_day[(start + timedelta(days=offset)).weekday()]) for offset in range(data.weeks * 7)]
-    created = 0
+    created, planned = 0, 0
+    placed_days: list[date] = []
     for day, entry in plan(sources, days):
         if entry.key[0] == "video":
             db.add(ScheduleItem(user_id=user.id, plan_date=day, video_id=entry.payload.id, planned_minutes=max(1, entry.minutes), auto=True))
         else:
             db.add(ScheduleItem(user_id=user.id, plan_date=day, map_id=entry.key[1], map_node_id=entry.key[2], title=entry.payload["label"][:200] or "Tópico", planned_minutes=max(1, entry.minutes), auto=True))
         created += 1
+        planned += max(1, entry.minutes)
+        placed_days.append(day)
     db.commit()
-    return {"created": created, "week_start": monday_of(start)}
+    return {
+        "created": created,
+        "week_start": monday_of(placed_days[0] if placed_days else start),
+        "planned_minutes": planned,
+        "left_over_minutes": max(0, to_place - planned),
+        "first_date": min(placed_days) if placed_days else None,
+        "last_date": max(placed_days) if placed_days else None,
+    }

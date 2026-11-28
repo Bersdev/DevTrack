@@ -66,7 +66,7 @@ class ScheduleWeek(Schema):
 
 class ScheduleGenerate(Schema):
     start: dt.date | None = None
-    weeks: Annotated[int, Field(ge=1, le=8)] = 1
+    weeks: Annotated[int, Field(ge=1, le=104)] = 1
     # Minutos livres de segunda a domingo.
     minutes_per_day: Annotated[list[Annotated[int, Field(ge=0, le=1440)]], Field(min_length=7, max_length=7)]
     course_ids: Annotated[list[int], Field(max_length=200)] | None = None
@@ -84,3 +84,8 @@ class ScheduleGenerate(Schema):
 class ScheduleGenerated(Schema):
     created: int
     week_start: dt.date
+    planned_minutes: int
+    # Minutos que sobraram: não couberam nas semanas pedidas.
+    left_over_minutes: int
+    first_date: dt.date | None
+    last_date: dt.date | None

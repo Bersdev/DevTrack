@@ -4,8 +4,8 @@ import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { Button, Empty, ErrorNote, Loaded, Modal, PageHeader, SelectField, TextField, useAction } from "../components/ui";
 import { api, queryString } from "../lib/api";
-import { formatMinutes, today } from "../lib/format";
-import { mondayOf, shiftWeek, weekdayLabel, weekRangeLabel } from "../lib/schedule";
+import { formatMinutes, formatShortDate, today } from "../lib/format";
+import { addDays, mondayOf, shiftWeek, weekdayLabel, weekRangeLabel } from "../lib/schedule";
 import type { Course, RoadmapMapSummary, ScheduleDay, ScheduleItem, ScheduleWeek, Video } from "../lib/types";
 
 function AddForm({ date, onDone }: { date: string; onDone: () => void }) {
@@ -82,16 +82,38 @@ function AddForm({ date, onDone }: { date: string; onDone: () => void }) {
 const WEEKDAY_NAMES = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
 const DEFAULT_MINUTES = [90, 90, 90, 90, 90, 60, 0];
 
-function GenerateForm({ onDone }: { onDone: (created: number) => void }) {
+interface Generated {
+  created: number;
+  week_start: string;
+  planned_minutes: number;
+  left_over_minutes: number;
+  first_date: string | null;
+  last_date: string | null;
+}
+
+/** Sexta, sábado e domingo: o mais útil é começar o plano na próxima segunda, com a semana inteira. */
+function defaultStart(): "today" | "monday" {
+  return [5, 6, 0].includes(new Date().getDay()) ? "monday" : "today";
+}
+
+function GenerateForm({ onDone }: { onDone: (result: Generated) => void }) {
   const courses = useQuery({ queryKey: ["courses"], queryFn: () => api.get<Course[]>("/courses") });
   const maps = useQuery({ queryKey: ["maps"], queryFn: () => api.get<RoadmapMapSummary[]>("/maps") });
   const [minutes, setMinutes] = useState<number[]>(DEFAULT_MINUTES);
+  const [topicMinutes, setTopicMinutes] = useState(30);
+  const [weeks, setWeeks] = useState<string>("finish");
+  const [startChoice, setStartChoice] = useState<"today" | "monday">(defaultStart);
   const [off, setOff] = useState<{ course: Set<number>; map: Set<number> }>({ course: new Set(), map: new Set() });
-  const generate = useAction((values: Record<string, unknown>) => api.post<{ created: number }>("/schedule/generate", values));
+  const generate = useAction((values: Record<string, unknown>) => api.post<Generated>("/schedule/generate", values));
 
   const usableCourses = (courses.data ?? []).filter((course) => course.total_videos > course.completed_videos);
   const usableMaps = (maps.data ?? []).filter((map) => map.progress.total > map.progress.done);
   const total = minutes.reduce((sum, value) => sum + value, 0);
+  // Estimativa do que será distribuído: duração dos vídeos pendentes + minutos por tópico dos mapas.
+  const pendingMinutes =
+    usableCourses.filter((course) => !off.course.has(course.id)).reduce((sum, course) => sum + (course.total_minutes - course.completed_minutes), 0) +
+    usableMaps.filter((map) => !off.map.has(map.id)).reduce((sum, map) => sum + (map.progress.total - map.progress.done) * topicMinutes, 0);
+  const weeksNeeded = total > 0 ? Math.max(1, Math.min(104, Math.ceil(pendingMinutes / total) + 1)) : 1;
 
   function toggle(kind: "course" | "map", id: number) {
     setOff((current) => {
@@ -107,15 +129,15 @@ function GenerateForm({ onDone }: { onDone: (created: number) => void }) {
     const form = new FormData(event.currentTarget);
     generate.mutate(
       {
-        start: today(),
-        weeks: Number(form.get("weeks")),
+        start: startChoice === "monday" ? addDays(mondayOf(today()), 7) : today(),
+        weeks: weeks === "finish" ? weeksNeeded : Number(weeks),
         minutes_per_day: minutes,
-        topic_minutes: Number(form.get("topic_minutes")),
+        topic_minutes: topicMinutes,
         replace: form.get("replace") === "on",
         course_ids: usableCourses.filter((course) => !off.course.has(course.id)).map((course) => course.id),
         map_ids: usableMaps.filter((map) => !off.map.has(map.id)).map((map) => map.id),
       },
-      { onSuccess: (result) => onDone((result as { created: number }).created) },
+      { onSuccess: (result) => onDone(result as Generated) },
     );
   }
 
@@ -171,10 +193,23 @@ function GenerateForm({ onDone }: { onDone: (created: number) => void }) {
           ))}
         </div>
       </fieldset>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <SelectField label="Semanas a planejar" name="weeks" defaultValue="2" choices={[1, 2, 3, 4, 6, 8].map((n) => [String(n), n === 1 ? "1 semana" : `${n} semanas`])} />
-        <TextField label="Minutos por tópico de mapa" name="topic_minutes" type="number" min={1} max={480} defaultValue={30} required hint="Os vídeos usam a duração deles." />
+      <div className="grid gap-3 sm:grid-cols-3">
+        <SelectField label="Começar em" value={startChoice} onChange={(event) => setStartChoice(event.target.value as "today" | "monday")} choices={[["today", "Hoje"], ["monday", "Próxima segunda-feira"]]} />
+        <SelectField
+          label="Semanas a planejar"
+          value={weeks}
+          onChange={(event) => setWeeks(event.target.value)}
+          choices={[["finish", `Até terminar (~${weeksNeeded} sem.)`], ...[1, 2, 4, 8, 12, 26, 52].map((n): [string, string] => [String(n), n === 1 ? "1 semana" : `${n} semanas`])]}
+        />
+        <TextField label="Min. por tópico de mapa" type="number" min={1} max={480} value={topicMinutes} onChange={(event) => setTopicMinutes(Math.max(1, Math.min(480, Number(event.target.value) || 1)))} hint="Vídeos usam a duração deles." />
       </div>
+      <p className="rounded-lg border border-line bg-raised/50 px-3 py-2 text-[12.5px] text-muted">
+        {pendingMinutes === 0
+          ? "Nada pendente nas fontes escolhidas."
+          : total === 0
+            ? "Informe o tempo livre em algum dia."
+            : `Conteúdo pendente: cerca de ${formatMinutes(pendingMinutes)}. Com ${formatMinutes(total)} por semana, dá para terminar em cerca de ${Math.ceil(pendingMinutes / total)} semana${Math.ceil(pendingMinutes / total) === 1 ? "" : "s"}.`}
+      </p>
       <label className="flex items-start gap-2 text-[13px] text-muted">
         <input type="checkbox" name="replace" defaultChecked className="mt-0.5" />
         <span>Substituir o plano automático anterior (o que você já concluiu e o que adicionou à mão ficam).</span>
@@ -319,10 +354,15 @@ export function SchedulePage() {
       {generating && (
         <Modal title="Montar cronograma automaticamente" onClose={() => setGenerating(false)}>
           <GenerateForm
-            onDone={(created) => {
+            onDone={(result) => {
               setGenerating(false);
-              setStart(mondayOf(now));
-              setNotice(created ? `${created} ${created === 1 ? "item adicionado" : "itens adicionados"} ao cronograma.` : "Nada novo para agendar: tudo o que estava pendente já está no cronograma.");
+              setStart(mondayOf(result.first_date ?? now));
+              setNotice(
+                result.created === 0
+                  ? "Nada novo para agendar: tudo o que estava pendente já está no cronograma."
+                  : `${result.created} ${result.created === 1 ? "item distribuído" : "itens distribuídos"} (${formatMinutes(result.planned_minutes)}) de ${formatShortDate(result.first_date!).replace(/\.$/, "")} a ${formatShortDate(result.last_date!).replace(/\.$/, "")}.` +
+                      (result.left_over_minutes > 0 ? ` Faltaram ${formatMinutes(result.left_over_minutes)} que não couberam nas semanas escolhidas: escolha mais semanas ou "Até terminar".` : " Todo o conteúdo pendente coube no plano."),
+              );
             }}
           />
         </Modal>

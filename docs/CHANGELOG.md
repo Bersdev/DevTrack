@@ -1,5 +1,11 @@
 # Alterações
 
+## 2026-11-28 (cronograma automático: plano completo)
+
+### Alterado
+
+- Ao montar o cronograma, a tela **pula para a semana do plano** e o aviso diz quantas horas foram distribuídas e de que dia a que dia. O formulário estima o **conteúdo pendente em horas** e em **quantas semanas termina** no seu ritmo; a opção "Até terminar" planeja tudo (até 104 semanas). Dá para **começar hoje ou na próxima segunda-feira** (o padrão de sexta a domingo, para a semana vir inteira). O resumo informa o que não coube (`left_over_minutes`).
+
 ## 2026-11-28 (cronograma automático)
 
 ### Adicionado
