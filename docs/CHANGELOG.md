@@ -2,6 +2,11 @@
 
 ## 2026-11-28 (mapas no estilo roadmap.sh)
 
+### Alterado
+
+- A tela do mapa usa a **tela inteira** (sem margens), com ajuste automático do zoom e o painel do tópico flutuando por cima.
+- Os links do mapa só aparecem **ao clicar** no bloco ou no tópico (painel lateral); no desenho ficam só os nomes.
+
 ### Adicionado
 
 - **Roadmaps viram mapas visuais** como os do roadmap.sh: tópicos amarelos, subtópicos bege, contorno preto, espinha azul e ligações pontilhadas, sobre fundo claro. Clique num tópico para marcar Pendente, Estudando, Concluído ou Pular e escrever anotações; o progresso do mapa é calculado dos tópicos marcados (3 XP por tópico concluído). Zoom e rolagem; funciona no celular.

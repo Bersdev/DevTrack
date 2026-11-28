@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, FileUp, List, Minus, Plus, Upload } from "lucide-react";
-import { useMemo, useState, type FormEvent } from "react";
+import { ArrowLeft, ExternalLink, FileUp, List, Maximize2, Minus, Plus, Upload } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { RoadmapCanvas } from "../components/RoadmapCanvas";
 import { Badge, Button, DeleteButton, Empty, ErrorNote, Loaded, Modal, PageHeader, Progress, TextField, useAction } from "../components/ui";
 import { api } from "../lib/api";
 import { decodeCsv } from "../lib/csv";
-import { STATUS_LABEL, type NodeStatus } from "../lib/maps";
+import { STATUS_LABEL, bounds, type NodeStatus } from "../lib/maps";
 import type { RoadmapMapDetail, RoadmapMapSummary } from "../lib/types";
 
 const MAX_FILE_BYTES = 2_000_000;
@@ -146,32 +146,56 @@ function NodePanel({ map, nodeId, onClose }: { map: RoadmapMapDetail; nodeId: st
   const [notes, setNotes] = useState(state?.notes ?? "");
   const save = useAction((values: { status?: NodeStatus; notes?: string }) => api.put(`/maps/${map.id}/nodes/${nodeId}`, values));
   if (!node) return null;
+  const studies = node.type === "topic" || node.type === "subtopic";
+  const links = [...(node.href ? [{ label: node.label || node.href, url: node.href }] : []), ...node.links];
   return (
-    <aside aria-label={`Tópico ${node.label}`} className="rounded-2xl border border-line bg-surface p-4 lg:sticky lg:top-[76px]">
+    <aside
+      aria-label={`Tópico ${node.label}`}
+      className="absolute right-3 top-3 z-10 max-h-[calc(100%-24px)] w-[min(340px,calc(100%-24px))] overflow-auto rounded-2xl border border-line bg-surface p-4 shadow-[0_16px_40px_rgb(0_0_0/0.45)]"
+    >
       <div className="flex items-start justify-between gap-2">
         <h2 className="text-[16px] font-[650] leading-snug [overflow-wrap:anywhere]">{node.label}</h2>
         <button type="button" onClick={onClose} aria-label="Fechar painel" className="rounded p-1 text-faint hover:bg-raised hover:text-ink">
           ✕
         </button>
       </div>
-      <div role="group" aria-label="Situação do tópico" className="mt-4 grid grid-cols-2 gap-2">
-        {(Object.keys(STATUS_LABEL) as NodeStatus[]).map((value) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={status === value}
-            disabled={save.isPending}
-            onClick={() => save.mutate({ status: value })}
-            className={`h-9 rounded-lg border text-[13px] transition-colors ${status === value ? "border-accent bg-accent font-[600] text-on-accent" : "border-line text-muted hover:border-line-strong hover:text-ink"}`}
-          >
-            {STATUS_LABEL[value]}
-          </button>
-        ))}
-      </div>
-      <label className="mt-4 block">
-        <span className="mb-1.5 block text-[12.5px] text-muted">Anotações</span>
-        <textarea className="control" rows={5} value={notes} maxLength={5000} onChange={(event) => setNotes(event.target.value)} onBlur={() => notes !== (state?.notes ?? "") && save.mutate({ notes })} placeholder="O que você aprendeu, links, dúvidas..." />
-      </label>
+      {links.length > 0 && (
+        <div className="mt-3">
+          <p className="mb-1.5 text-[12px] font-medium uppercase tracking-[0.06em] text-faint">Links</p>
+          <ul className="space-y-1.5">
+            {links.map((link) => (
+              <li key={link.url}>
+                <a href={link.url} target="_blank" rel="noreferrer noopener" className="flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-[13px] text-accent-ink hover:border-accent hover:bg-raised">
+                  <ExternalLink size={14} className="shrink-0" />
+                  <span className="min-w-0 truncate">{link.label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {studies && (
+        <>
+          <div role="group" aria-label="Situação do tópico" className="mt-4 grid grid-cols-2 gap-2">
+            {(Object.keys(STATUS_LABEL) as NodeStatus[]).map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={status === value}
+                disabled={save.isPending}
+                onClick={() => save.mutate({ status: value })}
+                className={`h-9 rounded-lg border text-[13px] transition-colors ${status === value ? "border-accent bg-accent font-[600] text-on-accent" : "border-line text-muted hover:border-line-strong hover:text-ink"}`}
+              >
+                {STATUS_LABEL[value]}
+              </button>
+            ))}
+          </div>
+          <label className="mt-4 block">
+            <span className="mb-1.5 block text-[12.5px] text-muted">Anotações</span>
+            <textarea className="control" rows={5} value={notes} maxLength={5000} onChange={(event) => setNotes(event.target.value)} onBlur={() => notes !== (state?.notes ?? "") && save.mutate({ notes })} placeholder="O que você aprendeu, links, dúvidas..." />
+          </label>
+        </>
+      )}
       <ErrorNote error={save.error} />
     </aside>
   );
@@ -180,25 +204,44 @@ function NodePanel({ map, nodeId, onClose }: { map: RoadmapMapDetail; nodeId: st
 export function MapViewPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [zoom, setZoom] = useState(() => (window.innerWidth < 768 ? 0.5 : 0.8));
+  const [zoom, setZoom] = useState(0.8);
   const [selected, setSelected] = useState<string | null>(null);
+  const area = useRef<HTMLDivElement>(null);
+  const fitted = useRef(false);
   const query = useQuery({ queryKey: ["maps", Number(id)], queryFn: () => api.get<RoadmapMapDetail>(`/maps/${id}`) });
   const remove = useAction(() => api.delete(`/maps/${id}`), () => navigate("/roadmaps"));
   const states = useMemo(() => Object.fromEntries((query.data?.nodes_state ?? []).map((row) => [row.id, row.status])), [query.data]);
+
+  /** Ajusta o zoom para o mapa caber na largura da tela. */
+  const fit = useCallback(() => {
+    const graph = query.data?.graph;
+    if (!graph || !area.current) return;
+    setZoom(Math.min(1.2, Math.max(0.3, +((area.current.clientWidth - 24) / bounds(graph.nodes).width).toFixed(2))));
+  }, [query.data?.graph]);
+  useEffect(() => {
+    if (query.data && !fitted.current) {
+      fitted.current = true;
+      fit();
+    }
+  }, [query.data, fit]);
+
   return (
     <Loaded query={query}>
       {(map) => (
-        <>
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="min-w-0">
-              <Link to="/roadmaps" className="mb-1 inline-flex items-center gap-1 text-[12.5px] text-muted hover:text-ink">
-                <ArrowLeft size={14} /> Todos os mapas
+        <div className="flex h-[calc(100vh-61px)] flex-col">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line bg-canvas px-4 py-2.5 sm:px-6">
+            <div className="flex min-w-0 items-center gap-3">
+              <Link to="/roadmaps" aria-label="Todos os mapas" className="grid size-8 shrink-0 place-items-center rounded-lg border border-line text-muted hover:text-ink">
+                <ArrowLeft size={15} />
               </Link>
-              <h1 className="text-[24px] font-[650] leading-tight tracking-[-0.02em] [overflow-wrap:anywhere]">{map.title}</h1>
+              <div className="min-w-0">
+                <h1 className="truncate text-[17px] font-[650] leading-tight tracking-[-0.01em]">{map.title}</h1>
+                <p className="text-[11.5px] text-faint">Clique num tópico para ver links e marcar o progresso</p>
+              </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <div className="min-w-[160px]">
-                <p className="mb-1 text-right text-[12px] text-muted">{map.progress.done} de {map.progress.total} · {map.progress.percent}%</p>
+              <div className="w-[150px]">
+                <p className="mb-1 text-right text-[11.5px] text-muted">{map.progress.done} de {map.progress.total} · {map.progress.percent}%</p>
                 <Progress value={map.progress.percent} label="Progresso do mapa" />
               </div>
               <Button aria-label="Diminuir zoom" onClick={() => setZoom((value) => Math.max(0.3, +(value - 0.1).toFixed(2)))}>
@@ -208,25 +251,21 @@ export function MapViewPage() {
               <Button aria-label="Aumentar zoom" onClick={() => setZoom((value) => Math.min(2, +(value + 0.1).toFixed(2)))}>
                 <Plus size={14} />
               </Button>
-              <DeleteButton label="Excluir mapa" onConfirm={() => remove.mutate()} />
+              <Button aria-label="Ajustar à tela" onClick={fit}>
+                <Maximize2 size={14} /> Ajustar
+              </Button>
+              <DeleteButton label="Excluir" onConfirm={() => remove.mutate()} />
             </div>
           </div>
-          <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-muted" aria-label="Legenda">
-            <span><i className="mr-1.5 inline-block size-3 rounded-sm border-2 border-black bg-[#ffff00] align-middle" />Tópico principal</span>
-            <span><i className="mr-1.5 inline-block size-3 rounded-sm border-2 border-black bg-[#ffe599] align-middle" />Subtópico</span>
-            <span><i className="mr-1.5 inline-block size-3 rounded-sm border-2 border-[#2b78e4] bg-white align-middle" />Estudando</span>
-            <span><i className="mr-1.5 inline-block size-3 rounded-sm border-2 border-black bg-[#d4d4d4] align-middle" />Concluído</span>
-            <span>Clique num tópico para marcar o progresso</span>
-          </div>
-          <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
-            <div className="max-h-[calc(100vh-190px)] min-h-[420px] overflow-auto rounded-2xl border border-line bg-[#f8fafc] p-2">
-              <div className="mx-auto w-fit">
+          <div className="relative min-h-0 flex-1 bg-[#f8fafc]">
+            <div ref={area} className="absolute inset-0 overflow-auto">
+              <div className="mx-auto w-fit p-3">
                 <RoadmapCanvas graph={map.graph} states={states} selectedId={selected} onSelect={setSelected} zoom={zoom} />
               </div>
             </div>
             {selected && <NodePanel key={selected} map={map} nodeId={selected} onClose={() => setSelected(null)} />}
           </div>
-        </>
+        </div>
       )}
     </Loaded>
   );

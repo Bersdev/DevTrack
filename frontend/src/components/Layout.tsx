@@ -30,6 +30,8 @@ import { GlobalSearch } from "./Search";
 
 // Páginas de texto e formulário ficam numa coluna legível; o resto ocupa a tela toda.
 const NARROW = ["/diario", "/perfil", "/configuracoes"];
+// O mapa de roadmap usa a tela toda, sem margens.
+const FULLSCREEN = ["/roadmaps/mapa/"];
 
 type NavEntry = [string, string, ComponentType<{ size?: number }>];
 
@@ -350,7 +352,7 @@ export function Layout() {
         </div>
       )}
 
-      <main className="px-4 py-6 sm:px-6 lg:py-8 xl:px-8">
+      <main className={FULLSCREEN.some((path) => location.pathname.startsWith(path)) ? "" : "px-4 py-6 sm:px-6 lg:py-8 xl:px-8"}>
         <div className={`rise ${NARROW.some((path) => location.pathname.startsWith(path)) ? "mx-auto max-w-[1100px]" : ""}`} key={location.pathname}>
           <Outlet />
         </div>

@@ -38,7 +38,7 @@ function StudyNode({ node, status, selected, onSelect }: { node: MapNode; status
   );
 }
 
-function Decor({ node }: { node: MapNode }) {
+function Decor({ node, selected, onSelect }: { node: MapNode; selected: boolean; onSelect: (id: string) => void }) {
   if (node.type === "vertical" || node.type === "horizontal") {
     const x = node.x + (node.type === "vertical" ? node.width / 2 : 0);
     const y = node.y + (node.type === "horizontal" ? node.height / 2 : 0);
@@ -47,41 +47,35 @@ function Decor({ node }: { node: MapNode }) {
     );
   }
   const lines = wrapLabel(node.label, node.width, node.fontSize);
-  if (node.type === "title") {
-    return <Label node={node} lines={lines} color="#000000" />;
+  if (node.type === "title" || node.type === "label") {
+    return <Label node={node} lines={lines} color={node.type === "title" ? "#000000" : node.color ?? "#000000"} />;
   }
-  if (node.type === "label") {
-    return <Label node={node} lines={lines} color={node.color ?? "#000000"} />;
-  }
-  if (node.type === "linksgroup") {
-    return (
-      <g>
-        <rect x={node.x} y={node.y} width={node.width} height={node.height} rx={8} fill="#ffffff" stroke="#000000" strokeWidth={2} />
-        <text x={node.x + 16} y={node.y + 28} fontSize={node.fontSize} fontFamily={FONT} fontWeight={700} fill="#000000">
-          {node.label}
-        </text>
-        {node.links.slice(0, 8).map((link, index) => (
-          <a key={link.url + index} href={link.url} target="_blank" rel="noreferrer noopener">
-            <text x={node.x + 16} y={node.y + 58 + index * 26} fontSize={node.fontSize - 2} fontFamily={FONT} fill="#1d4ed8" textDecoration="underline">
-              {link.label.slice(0, 34)}
-            </text>
-          </a>
-        ))}
-      </g>
-    );
-  }
+  // Blocos de links e botões não mostram o endereço: o link só aparece no painel, ao clicar.
+  const hasLinks = node.type === "linksgroup" || node.type === "button" || Boolean(node.href);
+  const count = node.type === "linksgroup" ? node.links.length : node.href ? 1 : 0;
   const body = (
     <g>
-      <rect x={node.x} y={node.y} width={node.width} height={node.height} rx={node.type === "button" ? 8 : 6} fill={node.bg ?? "#ffffff"} stroke={node.border ?? "#000000"} strokeWidth={node.type === "button" ? 0 : 2} />
-      <Label node={node} lines={lines} color={node.color ?? "#000000"} />
+      {selected && <rect x={node.x - 6} y={node.y - 6} width={node.width + 12} height={(node.type === "linksgroup" ? Math.min(node.height, 70) : node.height) + 12} rx={12} fill="none" stroke="#2b78e4" strokeWidth={3} strokeDasharray="6 4" />}
+      <rect x={node.x} y={node.y} width={node.width} height={node.type === "linksgroup" ? Math.min(node.height, 70) : node.height} rx={node.type === "button" ? 8 : 8} fill={node.bg ?? "#ffffff"} stroke={node.border ?? "#000000"} strokeWidth={node.type === "button" ? 0 : 2} />
+      {node.type === "linksgroup" ? (
+        <>
+          <text x={node.x + 16} y={node.y + 28} fontSize={node.fontSize} fontFamily={FONT} fontWeight={700} fill="#000000" style={{ pointerEvents: "none" }}>
+            {node.label.slice(0, 26)}
+          </text>
+          <text x={node.x + 16} y={node.y + 52} fontSize={node.fontSize - 3} fontFamily={FONT} fill="#1d4ed8" style={{ pointerEvents: "none" }}>
+            {count} {count === 1 ? "link" : "links"} · clique para ver
+          </text>
+        </>
+      ) : (
+        <Label node={node} lines={lines} color={node.color ?? "#000000"} />
+      )}
     </g>
   );
-  return node.href ? (
-    <a href={node.href} target="_blank" rel="noreferrer noopener" style={{ cursor: "pointer" }}>
+  if (!hasLinks) return body;
+  return (
+    <g role="button" tabIndex={0} aria-label={`${node.label}: ver links`} onClick={() => onSelect(node.id)} onKeyDown={(event) => (event.key === "Enter" || event.key === " ") && (event.preventDefault(), onSelect(node.id))} style={{ cursor: "pointer", outline: "none" }}>
       {body}
-    </a>
-  ) : (
-    body
+    </g>
   );
 }
 
@@ -117,7 +111,7 @@ export function RoadmapCanvas({
         return d ? <path key={edge.id} d={d} fill="none" stroke={edge.color} strokeWidth={edge.width} strokeLinecap="round" strokeDasharray={edge.dashed ? "0.8 8" : undefined} /> : null;
       })}
       {decor.map((node) => (
-        <Decor key={node.id} node={node} />
+        <Decor key={node.id} node={node} selected={selectedId === node.id} onSelect={onSelect} />
       ))}
       {study.map((node) => (
         <StudyNode key={node.id} node={node} status={states[node.id] ?? "pending"} selected={selectedId === node.id} onSelect={onSelect} />
