@@ -2,7 +2,7 @@ URL = "/api/v1/projects"
 
 
 def _projeto(client, **campos):
-    resposta = client.post(URL, json={"name": "Build in Public", **campos})
+    resposta = client.post(URL, json={"name": "DevTrack", **campos})
     assert resposta.status_code == 201, resposta.text
     return resposta.json()
 

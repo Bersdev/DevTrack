@@ -4,7 +4,7 @@
 
 Um programa de terminal que registra suas sessões de estudo, salva tudo em um arquivo e mostra um resumo com total de horas, tempo por tecnologia, sequência de dias, XP e nível.
 
-É uma versão pequena de dois módulos do Build in Public: **sessões de estudo** e **gamificação**. As funções que você escrever são as mesmas regras que o backend vai ter, e o front-end já mostra esses números nas telas Dashboard e Metas.
+É uma versão pequena de dois módulos do DevTrack: **sessões de estudo** e **gamificação**. As funções que você escrever são as mesmas regras que o backend vai ter, e o front-end já mostra esses números nas telas Dashboard e Metas.
 
 Você só precisa do que viu no curso: variáveis, condicionais, `while` e `for`, listas, funções, módulos, dicionários, tuplas, arquivos, JSON e `datetime`. Os poucos conceitos novos aparecem explicados dentro da parte em que são usados.
 
@@ -18,7 +18,7 @@ Você só precisa do que viu no curso: variáveis, condicionais, `while` e `for`
 Antes de tudo, a cada terminal novo, guarde o caminho do Python do projeto:
 
 ```powershell
-$py = "$env:LOCALAPPDATA\BuildInPublic\venv\Scripts\python.exe"
+$py = "$env:LOCALAPPDATA\DevTrack\venv\Scripts\python.exe"
 ```
 
 Para rodar os testes de uma parte, troque o número no final:
@@ -35,11 +35,11 @@ Para rodar tudo:
 
 ### Usando o VS Code, sem digitar comandos
 
-1. **Abra a pasta do projeto:** **File → Open Folder** e escolha `Build_In_Public` (a raiz, não a subpasta `exercicios`).
+1. **Abra a pasta do projeto:** **File → Open Folder** e escolha `DevTrack` (a raiz, não a subpasta `exercicios`).
 2. **Instale a extensão Python** (da Microsoft), se o VS Code ainda não a tiver.
-3. **Escolha o interpretador:** `Ctrl+Shift+P`, digite **Python: Select Interpreter** e escolha o `venv` de `BuildInPublic`. Se não aparecer na lista, use **Enter interpreter path... → Find...** e aponte para este arquivo:
+3. **Escolha o interpretador:** `Ctrl+Shift+P`, digite **Python: Select Interpreter** e escolha o `venv` de `DevTrack`. Se não aparecer na lista, use **Enter interpreter path... → Find...** e aponte para este arquivo:
    ```text
-   C:\Users\gabri\AppData\Local\BuildInPublic\venv\Scripts\python.exe
+   C:\Users\gabri\AppData\Local\DevTrack\venv\Scripts\python.exe
    ```
    O VS Code já recebe essa configuração pela pasta `.vscode`, então talvez ele escolha sozinho.
 4. **Rode os testes:** abra o painel **Testing** (ícone de béquer na barra lateral). Os testes aparecem em árvore. O botão ▶ ao lado de um item roda só aquele item: uma parte, um teste ou todos. Se a árvore ficar vazia, abra `Ctrl+Shift+P` e rode **Python: Configure Tests**, escolhendo pytest.

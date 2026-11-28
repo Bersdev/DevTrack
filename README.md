@@ -4,7 +4,7 @@
 
 Plataforma web para estudantes e desenvolvedores registrarem e visualizarem a evolução no aprendizado de programação, conectando aprendizado, execução e evolução.
 
-**App publicado:** https://build-in-public-rho.vercel.app
+**App publicado:** https://devtrack-estudos.vercel.app
 
 ## Funcionalidades
 
@@ -62,13 +62,13 @@ O ambiente virtual fica fora da pasta do projeto porque ela está no OneDrive, q
 **1. Criar o ambiente virtual (apenas uma vez)**
 
 ```powershell
-python -m venv "$env:LOCALAPPDATA\BuildInPublic\venv"
+python -m venv "$env:LOCALAPPDATA\DevTrack\venv"
 ```
 
 **2. Guardar o caminho do Python do ambiente (em cada terminal novo)**
 
 ```powershell
-$py = "$env:LOCALAPPDATA\BuildInPublic\venv\Scripts\python.exe"
+$py = "$env:LOCALAPPDATA\DevTrack\venv\Scripts\python.exe"
 ```
 
 **3. Instalar as dependências**
@@ -79,7 +79,7 @@ $py = "$env:LOCALAPPDATA\BuildInPublic\venv\Scripts\python.exe"
 
 **4. Configurar (opcional)**
 
-Copie `backend/.env.example` para `backend/.env`. Sem `.env`, o app usa SQLite em `%LOCALAPPDATA%\BuildInPublic`. Para a importação com IA, coloque sua chave em `GROQ_API_KEY`. O `.env` nunca vai para o GitHub.
+Copie `backend/.env.example` para `backend/.env`. Sem `.env`, o app usa SQLite em `%LOCALAPPDATA%\DevTrack`. Para a importação com IA, coloque sua chave em `GROQ_API_KEY`. O `.env` nunca vai para o GitHub.
 
 **5. Criar as tabelas**
 

@@ -16,7 +16,7 @@ Componentes e gráficos são feitos à mão: barras simples não justificam uma 
 ## Estrutura
 
 ```text
-Build_In_Public/
+DevTrack/
 ├── frontend/                # pronto
 │   └── src/
 │       ├── components/      # componentes reutilizáveis, navegação, gráfico
@@ -50,7 +50,7 @@ O contrato que o backend precisa cumprir está em `frontend/src/lib/types.ts` (f
 
 ## Backend
 
-O backend completo está em `backend/`, com 131 testes. Localmente usa SQLite em `%LOCALAPPDATA%\BuildInPublic`; em produção usa o PostgreSQL da Neon (`DATABASE_URL`). A publicação está descrita em `DEPLOY.md`.
+O backend completo está em `backend/`, com 131 testes. Localmente usa SQLite em `%LOCALAPPDATA%\DevTrack`; em produção usa o PostgreSQL da Neon (`DATABASE_URL`). A publicação está descrita em `DEPLOY.md`.
 
 ## Decisões
 
@@ -64,6 +64,6 @@ O backend completo está em `backend/`, com 131 testes. Localmente usa SQLite em
 
 ## Pontos de atenção
 
-- **OneDrive:** o projeto está em uma pasta sincronizada, e isso pode travar ou corromper arquivos em uso. Por isso o ambiente virtual e o SQLite ficam em `%LOCALAPPDATA%\BuildInPublic`. A `.git` continua exposta a esse risco; mover o projeto eliminaria o problema.
+- **OneDrive:** o projeto está em uma pasta sincronizada, e isso pode travar ou corromper arquivos em uso. Por isso o ambiente virtual e o SQLite ficam em `%LOCALAPPDATA%\DevTrack`. A `.git` continua exposta a esse risco; mover o projeto eliminaria o problema.
 - **SQLite e PostgreSQL:** o SQLite não aplica chaves estrangeiras por padrão (exige `PRAGMA foreign_keys=ON`) e é mais permissivo com tipos. Os testes automáticos rodam em SQLite; no PostgreSQL foram verificados as migrações e um teste de ponta a ponta em produção (cadastro, login, sessão de estudo, Dashboard, gamificação, exclusão de conta).
 - **Limitações conhecidas:** foto e imagem de projeto são endereços da web, sem envio de arquivo. Login e cadastro ainda não têm limite de tentativas. A busca do SQLite ignora maiúsculas só em letras sem acento.

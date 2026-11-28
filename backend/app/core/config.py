@@ -10,7 +10,7 @@ BACKEND_DIR = Path(__file__).resolve().parents[2]
 def default_database_url() -> str:
     # O banco fica fora do OneDrive, cuja sincronização pode travar o SQLite.
     base = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".local" / "share"))
-    return f"sqlite:///{(base / 'BuildInPublic' / 'build_in_public.db').as_posix()}"
+    return f"sqlite:///{(base / 'DevTrack' / 'devtrack.db').as_posix()}"
 
 
 class Settings(BaseSettings):

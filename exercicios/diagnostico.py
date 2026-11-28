@@ -1,4 +1,4 @@
-# Exercícios de diagnóstico do Build in Public
+# Exercícios de diagnóstico do DevTrack
 #
 # Usam o conteúdo do nanocurso da FIAP. Resolva sem IA; pode consultar suas
 # anotações e a documentação do Python. Se travar, deixe como está e escreva

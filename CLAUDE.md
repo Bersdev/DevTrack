@@ -1,6 +1,6 @@
 # DevTrack: instruções para o Claude Code
 
-O produto se chamava Build in Public; desde 2026-11-13 o nome é **DevTrack**. O repositório e o endereço da Vercel continuam com o nome antigo.
+O produto se chama **DevTrack** (antes, Build in Public; renomeado em 2026-11-13, e o repositório, o domínio e as pastas em 2026-11-28).
 
 Responda em português do Brasil. A especificação completa está em `docs/PRODUCT.md`; o estado do trabalho, em `docs/ROADMAP.md`.
 
@@ -55,7 +55,7 @@ Trabalhar em partes pequenas. Não escrever centenas de linhas sem explicação.
 O ambiente virtual fica fora do OneDrive. Executar a partir da raiz do projeto, em PowerShell:
 
 ```powershell
-$py = "$env:LOCALAPPDATA\BuildInPublic\venv\Scripts\python.exe"
+$py = "$env:LOCALAPPDATA\DevTrack\venv\Scripts\python.exe"
 & $py -m pytest backend
 & $py -m uvicorn app.main:app --app-dir backend --reload
 & $py exercicios\diagnostico.py

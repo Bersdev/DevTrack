@@ -1,6 +1,6 @@
 # Publicação
 
-Endereço: https://build-in-public-rho.vercel.app
+Endereço: https://devtrack-estudos.vercel.app
 
 ## Como está montado
 
@@ -28,7 +28,7 @@ A Railway foi descartada porque o plano gratuito dá poucos créditos por mês; 
 | `DATABASE_URL` | Criada pela integração da Neon |
 | `ENVIRONMENT` | `production` |
 | `COOKIE_SECURE` | `true` |
-| `FRONTEND_URL` | `https://build-in-public-rho.vercel.app` |
+| `FRONTEND_URL` | `https://devtrack-estudos.vercel.app` |
 | `GROQ_API_KEY` | Chave da Groq (console.groq.com → API Keys). Marque como **Sensitive**. Sem ela, a importação com IA fica desligada e a simples continua funcionando. |
 | `YOUTUBE_API_KEY` | Chave da YouTube Data API v3 (console.cloud.google.com → APIs e serviços → Biblioteca → "YouTube Data API v3" → Credenciais). Marque como **Sensitive**. Sem ela, só a importação de playlists fica desligada. |
 | `GROQ_MODEL` | Opcional. Padrão: `openai/gpt-oss-120b` (precisa aceitar saída estruturada estrita). |
@@ -75,7 +75,7 @@ O IP vem de `x-forwarded-for`, que a Vercel preenche com o endereço real. Ender
 
 ## Publicar de novo
 
-O projeto está ligado ao repositório `Bersdev/Build_In_Public`. Cada push na `main` publica em produção; push em outra branch gera uma versão de prévia com endereço próprio.
+O projeto está ligado ao repositório `Bersdev/DevTrack`. Cada push na `main` publica em produção; push em outra branch gera uma versão de prévia com endereço próprio.
 
 Para publicar sem passar pelo GitHub:
 
