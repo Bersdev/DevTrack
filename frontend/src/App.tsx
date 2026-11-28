@@ -8,6 +8,7 @@ import { DashboardPage } from "./pages/Dashboard";
 import { GoalsPage } from "./pages/Goals";
 import { JournalPage } from "./pages/Journal";
 import { CoursePage, LibraryPage, VideoPage } from "./pages/Library";
+import { MapViewPage, MapsPage } from "./pages/Maps";
 import { PerformancePage } from "./pages/Performance";
 import { SchedulePage } from "./pages/Schedule";
 import { ProfilePage } from "./pages/Profile";
@@ -70,7 +71,9 @@ export function App() {
           <Route path="/aulas/curso/:id" element={<CoursePage />} />
           <Route path="/aulas/curso/:courseId/video/:videoId" element={<VideoPage />} />
           <Route path="/estudos" element={<StudiesPage />} />
-          <Route path="/roadmaps" element={<RoadmapsPage />} />
+          <Route path="/roadmaps" element={<MapsPage />} />
+          <Route path="/roadmaps/mapa/:id" element={<MapViewPage />} />
+          <Route path="/roadmaps/listas" element={<RoadmapsPage />} />
           <Route path="/projetos" element={<ProjectsPage />} />
           <Route path="/projetos/:id" element={<ProjectDetailPage />} />
           <Route path="/tarefas" element={<TasksPage />} />

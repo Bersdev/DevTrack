@@ -7,6 +7,7 @@ from app.modules.gamification import models as gamification_models  # noqa: F401
 from app.modules.goals import models as goals_models  # noqa: F401
 from app.modules.journal import models as journal_models  # noqa: F401
 from app.modules.learning import models as learning_models  # noqa: F401
+from app.modules.maps import models as maps_models  # noqa: F401
 from app.modules.projects import models as projects_models  # noqa: F401
 from app.modules.schedule import models as schedule_models  # noqa: F401
 from app.modules.study_sessions import models as study_sessions_models  # noqa: F401

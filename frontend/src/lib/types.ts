@@ -357,3 +357,24 @@ export interface Performance {
   by_technology: { technology: string; videos: number; minutes: number }[];
   daily: { date: string; videos: number; minutes: number }[];
 }
+
+export interface MapProgress {
+  total: number;
+  done: number;
+  learning: number;
+  skipped: number;
+  percent: number;
+}
+
+export interface RoadmapMapSummary {
+  id: number;
+  title: string;
+  source: "roadmapsh" | "outline" | "csv" | "path";
+  created_at: string;
+  progress: MapProgress;
+}
+
+export interface RoadmapMapDetail extends RoadmapMapSummary {
+  graph: import("./maps").MapGraph;
+  nodes_state: { id: string; status: import("./maps").NodeStatus; notes: string | null }[];
+}

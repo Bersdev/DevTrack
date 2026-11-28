@@ -60,7 +60,7 @@ export function RoadmapCard({
           ))}
         </select>
       )}
-      <Link to={selected ? `/roadmaps?trilha=${selected.id}` : "/roadmaps"} className="inline-flex items-center gap-1 text-[12.5px] text-accent-ink hover:underline">
+      <Link to={selected ? `/roadmaps/listas?trilha=${selected.id}` : "/roadmaps"} className="inline-flex items-center gap-1 text-[12.5px] text-accent-ink hover:underline">
         Ver roadmap completo <ArrowRight size={13} />
       </Link>
     </div>
@@ -97,7 +97,7 @@ export function RoadmapCard({
         {selected.title} · {selected.completed_items} de {selected.total_items} conteúdos · {selected.progress_percent}%
       </p>
       {selected.stages.length === 0 ? (
-        <Empty action={<Link to={`/roadmaps?trilha=${selected.id}`} className="text-accent-ink underline">Adicionar etapas</Link>}>
+        <Empty action={<Link to={`/roadmaps/listas?trilha=${selected.id}`} className="text-accent-ink underline">Adicionar etapas</Link>}>
           Este roadmap ainda não tem etapas.
         </Empty>
       ) : (
@@ -139,7 +139,7 @@ export function RoadmapCard({
                   <span className="text-[12px] text-muted">{next.stageProgress}%</span>
                 </div>
                 <Link
-                  to={`/roadmaps?trilha=${selected.id}`}
+                  to={`/roadmaps/listas?trilha=${selected.id}`}
                   className="mx-auto mt-4 inline-flex h-9 items-center gap-1.5 rounded-lg bg-accent px-4 text-[13px] font-[600] text-on-accent hover:brightness-105"
                 >
                   Continuar estudando <ArrowRight size={15} />

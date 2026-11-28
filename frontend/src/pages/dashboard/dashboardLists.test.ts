@@ -36,7 +36,7 @@ describe("busca", () => {
       tasks: [{ id: 1, title: "Ler docs", technology: null, project_name: null } as Task],
     });
     expect(resultados.map((r) => [r.kind, r.to])).toEqual([
-      ["Roadmap", "/roadmaps?trilha=3"],
+      ["Roadmap", "/roadmaps/listas?trilha=3"],
       ["Projeto", "/projetos/7"],
     ]);
     expect(searchResults("   ", {})).toEqual([]);

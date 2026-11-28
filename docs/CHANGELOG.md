@@ -1,5 +1,14 @@
 # Alterações
 
+## 2026-11-28 (mapas no estilo roadmap.sh)
+
+### Adicionado
+
+- **Roadmaps viram mapas visuais** como os do roadmap.sh: tópicos amarelos, subtópicos bege, contorno preto, espinha azul e ligações pontilhadas, sobre fundo claro. Clique num tópico para marcar Pendente, Estudando, Concluído ou Pular e escrever anotações; o progresso do mapa é calculado dos tópicos marcados (3 XP por tópico concluído). Zoom e rolagem; funciona no celular.
+- **Importação de mapas** (`POST /api/v1/maps/import`): aceita o **JSON do roadmap.sh** (o mapa sai idêntico; ex.: baixe `https://roadmap.sh/api/v1-official-roadmap/python`), um **texto em tópicos** (`## Tópico` e `- subtópico`, o app desenha o mapa) ou um CSV de roadmap. Tudo é validado e reduzido a campos conhecidos: tipos de nó fixos, cores só em hexadecimal, links só http(s), limites de 1500 nós, 3000 ligações e 2 MB.
+- **Gerar mapa** a partir de uma lista (trilha) existente (`POST /learning-paths/{id}/to-map`). As listas antigas continuam em "Minhas listas".
+- Migração `0005` (mapas e progresso por tópico).
+
 ## 2026-11-28 (correção de layout)
 
 ### Corrigido

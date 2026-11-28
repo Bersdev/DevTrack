@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Download, GraduationCap, Sparkles, Upload } from "lucide-react";
+import { Download, GraduationCap, Map, Sparkles, Upload } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
-import { useNavigate, useSearchParams } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { Badge, Button, DeleteButton, Empty, ErrorNote, Loaded, Modal, PageHeader, Progress, SelectField, TextArea, TextField, useAction } from "../components/ui";
 import { analyzeInParts, type AnalyzeResponse, type Progress as AnalysisState } from "../lib/analyze";
 import { api } from "../lib/api";
@@ -296,6 +296,7 @@ function PathDetail({ pathId, onEdit }: { pathId: number; onEdit: (path: Learnin
   const courses = useQuery({ queryKey: ["courses"], queryFn: () => api.get<Course[]>("/courses") });
   const remove = useAction(() => api.delete(`/learning-paths/${pathId}`));
   const navigate = useNavigate();
+  const toMap = useAction(() => api.post<{ id: number }>(`/learning-paths/${pathId}/to-map`), undefined);
   const toCourse = useAction(
     () => api.post<CourseDetail>(`/learning-paths/${pathId}/to-course`),
     undefined,
@@ -325,11 +326,14 @@ function PathDetail({ pathId, onEdit }: { pathId: number; onEdit: (path: Learnin
               Adicionar etapa
             </Button>
           </form>
-          <ErrorNote error={addStage.error ?? remove.error ?? toCourse.error} />
+          <ErrorNote error={addStage.error ?? remove.error ?? toCourse.error ?? toMap.error} />
           <div className="flex gap-1.5">
             <Button onClick={() => onEdit(path)}>Editar trilha</Button>
             <Button disabled={toCourse.isPending} onClick={() => toCourse.mutate(undefined, { onSuccess: (course) => navigate(`/aulas/curso/${(course as CourseDetail).id}`) })}>
               <GraduationCap size={15} /> {toCourse.isPending ? "Transformando..." : "Transformar em curso"}
+            </Button>
+            <Button disabled={toMap.isPending} onClick={() => toMap.mutate(undefined, { onSuccess: (map) => navigate(`/roadmaps/mapa/${(map as { id: number }).id}`) })}>
+              <Map size={15} /> {toMap.isPending ? "Gerando..." : "Gerar mapa"}
             </Button>
             <DeleteButton label="Excluir trilha" onConfirm={() => remove.mutate()} />
           </div>
@@ -356,10 +360,13 @@ export function RoadmapsPage() {
   return (
     <>
       <PageHeader
-        title="Roadmaps"
+        title="Minhas listas"
         description="Trilhas com etapas e conteúdos para organizar o que você estuda em outras fontes."
         action={
           <div className="flex gap-2">
+            <Link to="/roadmaps" className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line bg-surface px-3 text-[13px] hover:border-line-strong hover:bg-raised">
+              <Map size={14} /> Ver mapas
+            </Link>
             <Button onClick={() => setImporting(true)}>
               <Upload size={15} /> Importar CSV
             </Button>

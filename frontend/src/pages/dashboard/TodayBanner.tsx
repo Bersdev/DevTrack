@@ -121,7 +121,7 @@ export function TodayBanner({
             </span>
           </p>
           <div className="mt-6 flex flex-wrap gap-2.5">
-            <Link to={`/roadmaps?trilha=${path.id}`} className={primary}>
+            <Link to={`/roadmaps/listas?trilha=${path.id}`} className={primary}>
               Continuar aprendizado <ArrowRight size={17} />
             </Link>
             {item.url && (

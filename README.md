@@ -15,7 +15,8 @@ Plataforma web para estudantes e desenvolvedores registrarem e visualizarem a ev
 - **Diário:** registro do que foi aprendido, com busca e tags.
 - **Aulas (Biblioteca):** cursos e playlists do YouTube por tecnologia, com o vídeo assistido dentro da plataforma, progresso e "continue de onde parou". Importa playlists inteiras (precisa de `YOUTUBE_API_KEY`).
 - **Cronograma e Desempenho:** planejamento semanal de vídeos e atividades e gráficos do que foi assistido, por tecnologia e período.
-- **Roadmaps:** trilhas com etapas e conteúdos, progresso calculado a partir do que foi concluído.
+- **Mapas (estilo roadmap.sh):** importe o JSON de um roadmap do roadmap.sh, um texto em tópicos ou um CSV e veja o mapa desenhado; marque o progresso por tópico.
+- **Roadmaps (listas):** trilhas com etapas e conteúdos, progresso calculado a partir do que foi concluído.
 - **Importação de CSV:** traz um roadmap pronto de um arquivo CSV. Com a IA ligada (Groq), o app separa conteúdos, metas, projetos e tarefas, mostra uma revisão e salva cada item na página certa.
 - **Projetos e Tarefas:** projetos com status e tecnologias; tarefas em lista ou Kanban, com prioridade e prazo.
 - **Metas:** horas na semana, horas no total, projetos ou cursos concluídos, ou metas manuais, com progresso calculado.

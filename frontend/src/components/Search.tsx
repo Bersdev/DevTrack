@@ -29,7 +29,7 @@ export function searchResults(
   const all: Result[] = [
     ...(data.paths ?? [])
       .filter((path) => matches(path.title, path.technology, path.description))
-      .map((path) => ({ key: `r${path.id}`, kind: "Roadmap", title: path.title, detail: path.technology, to: `/roadmaps?trilha=${path.id}` })),
+      .map((path) => ({ key: `r${path.id}`, kind: "Roadmap", title: path.title, detail: path.technology, to: `/roadmaps/listas?trilha=${path.id}` })),
     ...(data.projects ?? [])
       .filter((project) => matches(project.name, project.description, ...project.technologies))
       .map((project) => ({ key: `p${project.id}`, kind: "Projeto", title: project.name, detail: project.technologies.join(", ") || null, to: `/projetos/${project.id}` })),

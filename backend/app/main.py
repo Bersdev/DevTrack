@@ -15,6 +15,7 @@ from app.modules.goals.router import router as goals_router
 from app.modules.imports.router import router as imports_router
 from app.modules.journal.router import router as journal_router
 from app.modules.learning.router import router as learning_router
+from app.modules.maps.router import router as maps_router
 from app.modules.projects.router import router as projects_router
 from app.modules.schedule.router import router as schedule_router
 from app.modules.study_sessions.router import router as study_sessions_router
@@ -63,6 +64,7 @@ for module_router in (
     projects_router,
     tasks_router,
     schedule_router,
+    maps_router,
     learning_router,
     goals_router,
     gamification_router,
