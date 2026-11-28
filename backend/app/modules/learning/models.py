@@ -21,6 +21,67 @@ class Course(Base):
     target_date: Mapped[date | None] = mapped_column(Date)
     completed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    # Biblioteca: o curso agrupa vídeos de referência de uma tecnologia (como um "assunto").
+    description: Mapped[str | None] = mapped_column(Text)
+    technology_id: Mapped[int | None] = mapped_column(ForeignKey("technologies.id", ondelete="SET NULL"))
+    youtube_playlist_id: Mapped[str | None] = mapped_column(String(64))
+
+    technology: Mapped[Technology | None] = relationship()
+    videos: Mapped[list["Video"]] = relationship(
+        back_populates="course", cascade="all, delete-orphan", order_by="[Video.position, Video.id]"
+    )
+
+    @property
+    def technology_name(self) -> str | None:
+        return self.technology.name if self.technology else None
+
+    @property
+    def total_videos(self) -> int:
+        return len(self.videos)
+
+    @property
+    def completed_videos(self) -> int:
+        return sum(1 for video in self.videos if video.completed_at)
+
+    @property
+    def total_minutes(self) -> int:
+        return sum(video.duration_minutes for video in self.videos)
+
+    @property
+    def completed_minutes(self) -> int:
+        return sum(video.duration_minutes for video in self.videos if video.completed_at)
+
+    @property
+    def progress_percent(self) -> int:
+        return round(self.completed_videos * 100 / self.total_videos) if self.videos else 0
+
+    @property
+    def thumbnail_url(self) -> str | None:
+        return self.videos[0].thumbnail_url if self.videos else None
+
+
+class Video(Base):
+    """Vídeo do YouTube de um curso. Guarda só o ID validado; o player é montado no front."""
+
+    __tablename__ = "course_videos"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    course_id: Mapped[int] = mapped_column(ForeignKey("courses.id", ondelete="CASCADE"), index=True)
+    youtube_id: Mapped[str] = mapped_column(String(11))
+    title: Mapped[str] = mapped_column(String(200))
+    duration_minutes: Mapped[int] = mapped_column(Integer, default=0)
+    position: Mapped[int] = mapped_column(Integer, default=0)
+    completed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    last_position_seconds: Mapped[int] = mapped_column(Integer, default=0)
+    last_watched_at: Mapped[datetime | None] = mapped_column(UTCDateTime, index=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+    course: Mapped[Course] = relationship(back_populates="videos")
+
+    @property
+    def thumbnail_url(self) -> str:
+        return f"https://i.ytimg.com/vi/{self.youtube_id}/hqdefault.jpg"
 
 
 class LearningPath(Base):

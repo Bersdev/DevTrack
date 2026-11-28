@@ -1,5 +1,21 @@
 # Alterações
 
+## 2026-11-28 (Biblioteca de vídeos e novo menu)
+
+### Adicionado
+
+- **Aulas** (`/aulas`): cursos e playlists do YouTube organizados por tecnologia, com busca, filtro de situação, miniatura e progresso. Página do curso e **página do vídeo com o player do YouTube embutido** (`youtube-nocookie.com`), "Marcar como assistido" (5 XP), Anterior/Próxima e playlist lateral. O app só aceita links do YouTube e guarda apenas o ID validado do vídeo.
+- **Importar playlist inteira** (até 200 vídeos) pela YouTube Data API v3, com a chave `YOUTUBE_API_KEY`. Sem chave, vídeos avulsos funcionam (título pelo oEmbed, duração informada). Limite de 30 consultas por hora por pessoa.
+- **Roadmap vira curso**: conteúdos com link do YouTube viram vídeos (`POST /learning-paths/{id}/to-course`); o roadmap continua existindo.
+- **Cronograma** (`/cronograma`): semana de segunda a domingo; vídeos da Biblioteca ou atividades livres por dia, com tempo previsto, mover entre dias, concluir e progresso por dia e por semana. Concluir um item de vídeo assiste o vídeo.
+- **Desempenho** (`/desempenho`): vídeos e minutos assistidos em 7 dias, 30 dias, 90 dias ou 1 ano, por tecnologia e por dia, comparados ao período anterior, mais as sessões de estudo.
+- **Início**: "Continue de onde parou" (último vídeo ou o próximo pendente) e progresso das aulas por tecnologia.
+- Migrações `0003` (vídeos nos cursos) e `0004` (cronograma). A CSP agora libera `frame-src https://www.youtube-nocookie.com`.
+
+### Alterado
+
+- Menu lateral trocado por **menu superior** (estilo Ferretto): Início, Aulas, Cronograma, Roadmaps, Projetos, Tarefas, Desempenho e "Mais" (Metas e evolução, Estudos, Diário, Configurações). Nível e XP, Perfil e Sair ficam no menu da conta; no celular, tudo vira uma gaveta.
+
 ## 2026-11-13 (DevTrack e novo dashboard)
 
 ### Alterado

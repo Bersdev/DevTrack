@@ -1,8 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  BarChart3,
   BookOpen,
+  CalendarDays,
   ChevronUp,
   FolderKanban,
+  GraduationCap,
   House,
   ListChecks,
   LogOut,
@@ -25,11 +28,19 @@ import { EXPERIENCE } from "../lib/labels";
 import type { Gamification, Settings } from "../lib/types";
 import { GlobalSearch } from "./Search";
 
-const MAIN: [string, string, ComponentType<{ size?: number }>][] = [
+type NavEntry = [string, string, ComponentType<{ size?: number }>];
+
+const MAIN: NavEntry[] = [
   ["/", "Início", House],
+  ["/aulas", "Aulas", GraduationCap],
+  ["/cronograma", "Cronograma", CalendarDays],
   ["/roadmaps", "Roadmaps", MapIcon],
   ["/projetos", "Projetos", FolderKanban],
   ["/tarefas", "Tarefas", ListChecks],
+  ["/desempenho", "Desempenho", BarChart3],
+];
+
+const MORE: NavEntry[] = [
   ["/metas", "Metas e evolução", Target],
   ["/estudos", "Estudos", BookOpen],
   ["/diario", "Diário", NotebookPen],
@@ -71,20 +82,18 @@ export function Logo({ tagline = false }: { tagline?: boolean }) {
   );
 }
 
-function NavItem({ to, label, icon: Icon }: { to: string; label: string; icon: ComponentType<{ size?: number }> }) {
+function NavItem({ to, label, icon: Icon, drawer = false }: { to: string; label: string; icon: ComponentType<{ size?: number }>; drawer?: boolean }) {
   return (
     <NavLink
       to={to}
       end={to === "/"}
       className={({ isActive }) =>
-        `flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13.5px] transition-colors ${
-          isActive
-            ? "bg-accent font-[560] text-on-accent shadow-[0_6px_20px_var(--glow)]"
-            : "text-muted hover:bg-raised hover:text-ink"
+        `flex items-center gap-2.5 whitespace-nowrap rounded-lg text-[13.5px] transition-colors ${drawer ? "px-3 py-3" : "px-3 py-2"} ${
+          isActive ? "bg-accent font-[560] text-on-accent shadow-[0_6px_20px_var(--glow)]" : "text-muted hover:bg-raised hover:text-ink"
         }`
       }
     >
-      <Icon size={18} />
+      <Icon size={17} />
       {label}
     </NavLink>
   );
@@ -188,6 +197,36 @@ function useCloseOnOutsideClick(onClose: () => void) {
   return box;
 }
 
+function MoreMenu() {
+  const [open, setOpen] = useState(false);
+  const location = useLocation();
+  const box = useCloseOnOutsideClick(() => setOpen(false));
+  useEffect(() => setOpen(false), [location.pathname]);
+  const active = MORE.some(([to]) => location.pathname.startsWith(to));
+  return (
+    <div ref={box} className="relative">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-haspopup="menu"
+        onClick={() => setOpen(!open)}
+        className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13.5px] transition-colors ${active ? "bg-raised text-ink" : "text-muted hover:bg-raised hover:text-ink"}`}
+      >
+        Mais <ChevronUp size={14} className={`transition-transform ${open ? "" : "rotate-180"}`} />
+      </button>
+      {open && (
+        <div role="menu" className="absolute left-0 top-full z-30 mt-2 w-48 rounded-lg border border-line bg-surface p-1 shadow-[0_12px_32px_rgb(0_0_0/0.45)]">
+          {MORE.map(([to, label, Icon]) => (
+            <Link key={to} to={to} role="menuitem" className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] text-muted hover:bg-raised hover:text-ink">
+              <Icon size={16} /> {label}
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function UserMenu({ onLogout }: { onLogout: () => void }) {
   const { data: user } = useMe();
   const [open, setOpen] = useState(false);
@@ -198,36 +237,40 @@ function UserMenu({ onLogout }: { onLogout: () => void }) {
   const role = user.experience_level ? EXPERIENCE[user.experience_level] : "Estudante";
   return (
     <div ref={box} className="relative">
-      {open && (
-        <div className="absolute bottom-full left-0 right-0 mb-2 rounded-lg border border-line bg-surface p-1 shadow-[0_12px_32px_rgb(0_0_0/0.45)]">
-          <Link to="/perfil" className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] text-muted hover:bg-raised hover:text-ink">
-            <UserRound size={16} /> Perfil
-          </Link>
-          <button
-            type="button"
-            onClick={onLogout}
-            className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] text-muted hover:bg-raised hover:text-ink"
-          >
-            <LogOut size={16} /> Sair
-          </button>
-        </div>
-      )}
       <button
         type="button"
         aria-expanded={open}
         aria-label={`Menu da conta de ${user.name}`}
         onClick={() => setOpen(!open)}
-        className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-raised"
+        className="flex items-center gap-2.5 rounded-lg py-1 pl-1 pr-2 text-left transition-colors hover:bg-raised"
       >
-        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-[12px] font-[650] text-on-accent">
-          {initials(user.name)}
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-[12px] font-[650] text-on-accent">{initials(user.name)}</span>
+        <span className="hidden min-w-0 2xl:block">
+          <span className="block max-w-[140px] truncate text-[13px] font-[560] text-ink">{user.name}</span>
+          <span className="block text-[11.5px] text-faint">{role}</span>
         </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[13px] font-[560] text-ink">{user.name}</span>
-          <span className="block truncate text-[11.5px] text-faint">{role}</span>
-        </span>
-        <ChevronUp size={16} className={`shrink-0 text-faint transition-transform ${open ? "" : "rotate-180"}`} />
+        <ChevronUp size={15} className={`text-faint transition-transform ${open ? "" : "rotate-180"}`} />
       </button>
+      {open && (
+        <div className="absolute right-0 top-full z-30 mt-2 w-[280px] space-y-2 rounded-xl border border-line bg-surface p-2 shadow-[0_12px_32px_rgb(0_0_0/0.45)]">
+          <div className="px-2 pb-1 pt-1">
+            <p className="truncate text-[13px] font-[600]">{user.name}</p>
+            <p className="truncate text-[11.5px] text-faint">{user.email}</p>
+          </div>
+          <LevelCard />
+          <div className="border-t border-line pt-1">
+            <Link to="/perfil" className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] text-muted hover:bg-raised hover:text-ink">
+              <UserRound size={16} /> Perfil
+            </Link>
+            <Link to="/configuracoes" className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] text-muted hover:bg-raised hover:text-ink">
+              <SettingsIcon size={16} /> Configurações
+            </Link>
+            <button type="button" onClick={onLogout} className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] text-muted hover:bg-raised hover:text-ink">
+              <LogOut size={16} /> Sair
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -247,60 +290,66 @@ export function Layout() {
   }
 
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[256px_1fr]">
-      <div className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-line bg-canvas/85 px-4 py-2.5 backdrop-blur lg:hidden">
-        <Link to="/" aria-label="DevTrack, início">
-          <Logo />
-        </Link>
-        <div className="flex items-center gap-2">
-          <ThemeToggle />
-          <button
-            type="button"
-            aria-label={open ? "Fechar menu" : "Abrir menu"}
-            aria-expanded={open}
-            onClick={() => setOpen(!open)}
-            className="grid size-10 place-items-center rounded-lg border border-line bg-surface text-muted hover:text-ink"
-          >
-            {open ? <X size={19} /> : <Menu size={19} />}
-          </button>
+    <div className="min-h-screen">
+      <header className="sticky top-0 z-30 border-b border-line bg-canvas/85 backdrop-blur">
+        <div className="mx-auto flex h-[60px] max-w-[1440px] items-center gap-4 px-4 sm:px-6 xl:px-8">
+          <Link to="/" aria-label="DevTrack, início" className="shrink-0">
+            <Logo />
+          </Link>
+          <nav aria-label="Principal" className="ml-4 hidden items-center gap-1 xl:flex">
+            {MAIN.map(([to, label, icon]) => (
+              <NavItem key={to} to={to} label={label} icon={icon} />
+            ))}
+            <MoreMenu />
+          </nav>
+          <div className="ml-auto flex items-center gap-2">
+            <div className="hidden w-[300px] xl:block 2xl:w-[360px]">
+              <GlobalSearch />
+            </div>
+            <ThemeToggle />
+            <div className="hidden xl:block">
+              <UserMenu onLogout={logout} />
+            </div>
+            <button
+              type="button"
+              aria-label={open ? "Fechar menu" : "Abrir menu"}
+              aria-expanded={open}
+              onClick={() => setOpen(!open)}
+              className="grid size-10 place-items-center rounded-lg border border-line bg-surface text-muted hover:text-ink xl:hidden"
+            >
+              {open ? <X size={19} /> : <Menu size={19} />}
+            </button>
+          </div>
         </div>
-      </div>
+      </header>
 
-      <aside
-        className={`${open ? "flex" : "hidden"} fixed inset-x-0 bottom-0 top-[61px] z-30 flex-col gap-5 overflow-y-auto bg-surface px-4 py-4 lg:sticky lg:inset-auto lg:top-0 lg:z-auto lg:flex lg:h-screen lg:border-r lg:border-line`}
-      >
-        <Link to="/" aria-label="DevTrack, início" className="hidden px-1 pt-2 lg:block">
-          <Logo tagline />
-        </Link>
-        <div className="lg:hidden">
+      {open && (
+        <div className="fixed inset-x-0 bottom-0 top-[61px] z-20 flex flex-col gap-4 overflow-y-auto bg-surface px-4 py-4 xl:hidden">
           <GlobalSearch />
-        </div>
-        <nav aria-label="Principal" className="space-y-1">
-          {MAIN.map(([to, label, icon]) => (
-            <NavItem key={to} to={to} label={label} icon={icon} />
-          ))}
-        </nav>
-        <div className="mt-auto space-y-4">
-          <div className="hidden lg:block">
+          <nav aria-label="Principal" className="space-y-1">
+            {[...MAIN, ...MORE].map(([to, label, icon]) => (
+              <NavItem key={to} to={to} label={label} icon={icon} drawer />
+            ))}
+          </nav>
+          <div className="mt-auto space-y-3 border-t border-line pt-4">
             <LevelCard />
-          </div>
-          <div className="border-t border-line pt-3">
-            <UserMenu onLogout={logout} />
+            <div className="flex gap-2">
+              <Link to="/perfil" className="flex h-10 flex-1 items-center justify-center gap-2 rounded-lg border border-line text-[13px] text-muted hover:text-ink">
+                <UserRound size={16} /> Perfil
+              </Link>
+              <button type="button" onClick={logout} className="flex h-10 flex-1 items-center justify-center gap-2 rounded-lg border border-line text-[13px] text-muted hover:text-ink">
+                <LogOut size={16} /> Sair
+              </button>
+            </div>
           </div>
         </div>
-      </aside>
+      )}
 
-      <div className="min-w-0">
-        <header className="sticky top-0 z-10 hidden items-center justify-between gap-4 border-b border-line bg-canvas/80 px-8 py-3 backdrop-blur lg:flex xl:px-10">
-          <GlobalSearch />
-          <ThemeToggle />
-        </header>
-        <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8 xl:px-10">
-          <div className="rise mx-auto max-w-[1280px]" key={location.pathname}>
-            <Outlet />
-          </div>
-        </main>
-      </div>
+      <main className="px-4 py-6 sm:px-6 lg:py-8 xl:px-8">
+        <div className="rise mx-auto max-w-[1280px]" key={location.pathname}>
+          <Outlet />
+        </div>
+      </main>
     </div>
   );
 }

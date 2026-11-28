@@ -9,6 +9,7 @@ PROJECT_COMPLETED = "project_completed"
 GOAL_COMPLETED = "goal_completed"
 ITEM_COMPLETED = "learning_item_completed"
 COURSE_COMPLETED = "course_completed"
+VIDEO_COMPLETED = "video_completed"
 
 XP_RULES = {
     JOURNAL_ENTRY: 10,
@@ -17,6 +18,7 @@ XP_RULES = {
     GOAL_COMPLETED: 30,
     ITEM_COMPLETED: 5,
     COURSE_COMPLETED: 20,
+    VIDEO_COMPLETED: 5,
 }
 
 RULE_DESCRIPTIONS = [
@@ -25,6 +27,7 @@ RULE_DESCRIPTIONS = [
     {"action": "Tarefa concluída", "xp": f"{XP_RULES[TASK_COMPLETED]} XP"},
     {"action": "Conteúdo de trilha concluído", "xp": f"{XP_RULES[ITEM_COMPLETED]} XP"},
     {"action": "Curso concluído", "xp": f"{XP_RULES[COURSE_COMPLETED]} XP"},
+    {"action": "Vídeo assistido", "xp": f"{XP_RULES[VIDEO_COMPLETED]} XP"},
     {"action": "Meta concluída", "xp": f"{XP_RULES[GOAL_COMPLETED]} XP"},
     {"action": "Projeto concluído", "xp": f"{XP_RULES[PROJECT_COMPLETED]} XP"},
 ]

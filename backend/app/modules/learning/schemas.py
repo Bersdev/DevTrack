@@ -16,6 +16,8 @@ class CourseCreate(Schema):
     status: CourseStatus = CourseStatus.PLANNED
     start_date: date | None = None
     target_date: date | None = None
+    technology: TechnologyName | None = None
+    description: LongText | None = None
 
 
 class CourseUpdate(PatchSchema):
@@ -27,6 +29,8 @@ class CourseUpdate(PatchSchema):
     status: CourseStatus | None = None
     start_date: date | None = None
     target_date: date | None = None
+    technology: TechnologyName | None = None
+    description: LongText | None = None
 
 
 class CourseRead(Schema):
@@ -38,6 +42,100 @@ class CourseRead(Schema):
     start_date: date | None
     target_date: date | None
     completed_at: datetime | None
+    technology: str | None = Field(validation_alias="technology_name")
+    description: str | None
+    total_videos: int
+    completed_videos: int
+    total_minutes: int
+    completed_minutes: int
+    progress_percent: int
+    thumbnail_url: str | None
+
+
+# ---------- Biblioteca: vídeos ----------
+
+VideoMinutes = Annotated[int, Field(ge=0, le=1440)]
+
+
+class VideoCreate(Schema):
+    url: Annotated[str, Field(min_length=1, max_length=500)]
+    title: Title | None = None
+    duration_minutes: VideoMinutes | None = None
+
+
+class VideoUpdate(PatchSchema):
+    non_nullable: ClassVar[frozenset[str]] = frozenset({"title", "duration_minutes", "position", "completed", "last_position_seconds"})
+
+    title: Title | None = None
+    duration_minutes: VideoMinutes | None = None
+    position: Annotated[int, Field(ge=0, le=10_000)] | None = None
+    completed: bool | None = None
+    last_position_seconds: Annotated[int, Field(ge=0, le=86_400)] | None = None
+
+
+class VideoRead(Schema):
+    id: int
+    course_id: int
+    youtube_id: str
+    title: str
+    duration_minutes: int
+    position: int
+    completed_at: datetime | None
+    last_position_seconds: int
+    last_watched_at: datetime | None
+    thumbnail_url: str
+
+
+class CourseDetail(CourseRead):
+    videos: list[VideoRead]
+
+
+class PlaylistImport(Schema):
+    url: Annotated[str, Field(min_length=1, max_length=500)]
+    technology: TechnologyName | None = None
+    title: Title | None = None
+
+
+class LibraryGroup(Schema):
+    technology: str
+    courses: int
+    total_videos: int
+    completed_videos: int
+    total_minutes: int
+    completed_minutes: int
+    progress_percent: int
+
+
+class PerformanceTechnology(Schema):
+    technology: str
+    videos: int
+    minutes: int
+
+
+class PerformanceDay(Schema):
+    date: date
+    videos: int
+    minutes: int
+
+
+class PerformancePrevious(Schema):
+    videos: int
+    minutes: int
+
+
+class PerformanceRead(Schema):
+    days: int
+    videos: int
+    minutes: int
+    study_minutes: int
+    previous: PerformancePrevious
+    by_technology: list[PerformanceTechnology]
+    daily: list[PerformanceDay]
+
+
+class ContinueRead(Schema):
+    course: CourseRead
+    video: VideoRead
 
 
 class PathCreate(Schema):

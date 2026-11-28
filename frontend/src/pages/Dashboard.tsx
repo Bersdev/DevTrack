@@ -22,6 +22,7 @@ import type {
 } from "../lib/types";
 import { EvolutionCard } from "./dashboard/EvolutionCard";
 import { GoalsCard } from "./dashboard/GoalsCard";
+import { ContinueWatchingCard, TechnologyProgressCard } from "./dashboard/LibraryCards";
 import { ProjectsCard } from "./dashboard/ProjectsCard";
 import { RoadmapCard } from "./dashboard/RoadmapCard";
 import { Stats, type StatsData } from "./dashboard/Stats";
@@ -150,6 +151,11 @@ function Content({ data }: { data: DashboardData }) {
       )}
 
       <Stats data={stats} />
+
+      <div className="grid gap-5 xl:grid-cols-12">
+        <ContinueWatchingCard />
+        <TechnologyProgressCard />
+      </div>
 
       <div className="grid gap-5 xl:grid-cols-12">
         <RoadmapCard paths={learning.paths} selected={shownPath} onSelect={setChosenPath} loading={learning.loading} />

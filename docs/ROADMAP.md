@@ -12,6 +12,7 @@
 | 3 | Demais módulos do backend | Claude | Testado |
 | 4 | Front-end, novo visual e landing page | Claude | Testado |
 | 5 | GitHub, IA, relatórios, notificações e análises | Claude | Planejado |
+| 7 | Biblioteca de vídeos (YouTube), Cronograma, Desempenho e menu superior, no estilo do Professor Ferretto | Claude | Testado (302 testes no backend, 76 no front; validado no navegador local; falta publicar e a chave do YouTube) |
 | 6 | Preparação para SaaS | Claude | Em desenvolvimento (publicado na Vercel + Neon, ver `DEPLOY.md`) |
 
 "Validado" fica para quando o estudante usar o app publicado no dia a dia.

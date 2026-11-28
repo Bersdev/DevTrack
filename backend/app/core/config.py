@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
     groq_model: str = "openai/gpt-oss-120b"
     groq_base_url: str = "https://api.groq.com/openai/v1"
+    # YouTube Data API v3: título e duração dos vídeos e importação de playlists.
+    youtube_api_key: str = ""
 
     @property
     def resolved_database_url(self) -> str:

@@ -156,6 +156,46 @@ export interface Course {
   start_date: string | null;
   target_date: string | null;
   completed_at: string | null;
+  technology: string | null;
+  description: string | null;
+  total_videos: number;
+  completed_videos: number;
+  total_minutes: number;
+  completed_minutes: number;
+  progress_percent: number;
+  thumbnail_url: string | null;
+}
+
+export interface Video {
+  id: number;
+  course_id: number;
+  youtube_id: string;
+  title: string;
+  duration_minutes: number;
+  position: number;
+  completed_at: string | null;
+  last_position_seconds: number;
+  last_watched_at: string | null;
+  thumbnail_url: string;
+}
+
+export interface CourseDetail extends Course {
+  videos: Video[];
+}
+
+export interface LibraryGroup {
+  technology: string;
+  courses: number;
+  total_videos: number;
+  completed_videos: number;
+  total_minutes: number;
+  completed_minutes: number;
+  progress_percent: number;
+}
+
+export interface ContinueRead {
+  course: Course;
+  video: Video;
 }
 
 export interface LearningItem {
@@ -277,4 +317,43 @@ export interface Gamification {
   longest_streak: number;
   achievements: Achievement[];
   rules: { action: string; xp: string }[];
+}
+
+export interface ScheduleItem {
+  id: number;
+  date: string;
+  kind: "video" | "free";
+  title: string;
+  planned_minutes: number;
+  done: boolean;
+  video_id: number | null;
+  course_id: number | null;
+  thumbnail_url: string | null;
+}
+
+export interface ScheduleDay {
+  date: string;
+  items: ScheduleItem[];
+  planned_minutes: number;
+  done_minutes: number;
+  percent: number;
+}
+
+export interface ScheduleWeek {
+  week_start: string;
+  week_end: string;
+  days: ScheduleDay[];
+  planned_minutes: number;
+  done_minutes: number;
+  percent: number;
+}
+
+export interface Performance {
+  days: number;
+  videos: number;
+  minutes: number;
+  study_minutes: number;
+  previous: { videos: number; minutes: number };
+  by_technology: { technology: string; videos: number; minutes: number }[];
+  daily: { date: string; videos: number; minutes: number }[];
 }

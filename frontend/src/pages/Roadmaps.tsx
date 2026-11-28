@@ -1,13 +1,13 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Download, Sparkles, Upload } from "lucide-react";
+import { Download, GraduationCap, Sparkles, Upload } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
-import { useSearchParams } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { Badge, Button, DeleteButton, Empty, ErrorNote, Loaded, Modal, PageHeader, Progress, SelectField, TextArea, TextField, useAction } from "../components/ui";
 import { analyzeInParts, type AnalyzeResponse, type Progress as AnalysisState } from "../lib/analyze";
 import { api } from "../lib/api";
 import { MAX_AI_CSV_BYTES, MAX_CSV_BYTES, decodeCsv, downloadTemplate, titleFromFileName } from "../lib/csv";
 import { formValues, formatDate } from "../lib/format";
-import type { Course, ImportPlan, ImportResult, LearningItem, LearningPath, LearningPathDetail, LearningStage } from "../lib/types";
+import type { Course, CourseDetail, ImportPlan, ImportResult, LearningItem, LearningPath, LearningPathDetail, LearningStage } from "../lib/types";
 import { ImportPlanReview, ImportSummary } from "./ImportPlanReview";
 
 function PathForm({ path, onDone }: { path?: LearningPath; onDone: () => void }) {
@@ -295,6 +295,11 @@ function PathDetail({ pathId, onEdit }: { pathId: number; onEdit: (path: Learnin
   const query = useQuery({ queryKey: ["paths", pathId], queryFn: () => api.get<LearningPathDetail>(`/learning-paths/${pathId}`) });
   const courses = useQuery({ queryKey: ["courses"], queryFn: () => api.get<Course[]>("/courses") });
   const remove = useAction(() => api.delete(`/learning-paths/${pathId}`));
+  const navigate = useNavigate();
+  const toCourse = useAction(
+    () => api.post<CourseDetail>(`/learning-paths/${pathId}/to-course`),
+    undefined,
+  );
   const addStage = useAction((title: string) => api.post(`/learning-paths/${pathId}/stages`, { title }));
   return (
     <Loaded query={query}>
@@ -320,9 +325,12 @@ function PathDetail({ pathId, onEdit }: { pathId: number; onEdit: (path: Learnin
               Adicionar etapa
             </Button>
           </form>
-          <ErrorNote error={addStage.error ?? remove.error} />
+          <ErrorNote error={addStage.error ?? remove.error ?? toCourse.error} />
           <div className="flex gap-1.5">
             <Button onClick={() => onEdit(path)}>Editar trilha</Button>
+            <Button disabled={toCourse.isPending} onClick={() => toCourse.mutate(undefined, { onSuccess: (course) => navigate(`/aulas/curso/${(course as CourseDetail).id}`) })}>
+              <GraduationCap size={15} /> {toCourse.isPending ? "Transformando..." : "Transformar em curso"}
+            </Button>
             <DeleteButton label="Excluir trilha" onConfirm={() => remove.mutate()} />
           </div>
         </div>

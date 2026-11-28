@@ -1,4 +1,6 @@
-from fastapi import APIRouter, status
+from typing import Annotated
+
+from fastapi import APIRouter, Query, status
 
 from app.core.database import Db
 from app.modules.auth.dependencies import CurrentUser
@@ -29,6 +31,51 @@ def update_course(course_id: int, data: schemas.CourseUpdate, db: Db, user: Curr
 @router.delete("/courses/{course_id}", status_code=NO_CONTENT)
 def delete_course(course_id: int, db: Db, user: CurrentUser):
     service.delete_course(db, user, course_id)
+
+
+@router.post("/courses/import-playlist", response_model=schemas.CourseDetail, status_code=CREATED)
+def import_playlist(data: schemas.PlaylistImport, db: Db, user: CurrentUser):
+    return service.import_playlist(db, user, data)
+
+
+@router.get("/courses/{course_id}", response_model=schemas.CourseDetail)
+def read_course(course_id: int, db: Db, user: CurrentUser):
+    return service.get_course(db, user, course_id)
+
+
+@router.post("/courses/{course_id}/videos", response_model=schemas.VideoRead, status_code=CREATED)
+def add_video(course_id: int, data: schemas.VideoCreate, db: Db, user: CurrentUser):
+    return service.add_video(db, user, course_id, data)
+
+
+@router.patch("/videos/{video_id}", response_model=schemas.VideoRead)
+def update_video(video_id: int, data: schemas.VideoUpdate, db: Db, user: CurrentUser):
+    return service.update_video(db, user, video_id, data)
+
+
+@router.delete("/videos/{video_id}", status_code=NO_CONTENT)
+def delete_video(video_id: int, db: Db, user: CurrentUser):
+    service.delete_video(db, user, video_id)
+
+
+@router.get("/library", response_model=list[schemas.LibraryGroup])
+def library(db: Db, user: CurrentUser):
+    return service.library(db, user)
+
+
+@router.get("/library/performance", response_model=schemas.PerformanceRead)
+def performance(db: Db, user: CurrentUser, days: Annotated[int, Query(ge=7, le=365)] = 30):
+    return service.performance(db, user, days)
+
+
+@router.get("/library/continue", response_model=schemas.ContinueRead | None)
+def continue_watching(db: Db, user: CurrentUser):
+    return service.continue_watching(db, user)
+
+
+@router.post("/learning-paths/{path_id}/to-course", response_model=schemas.CourseDetail, status_code=CREATED)
+def path_to_course(path_id: int, db: Db, user: CurrentUser):
+    return service.path_to_course(db, user, path_id)
 
 
 @router.get("/learning-paths", response_model=list[schemas.PathRead])

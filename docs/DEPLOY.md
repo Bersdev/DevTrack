@@ -30,6 +30,7 @@ A Railway foi descartada porque o plano gratuito dá poucos créditos por mês; 
 | `COOKIE_SECURE` | `true` |
 | `FRONTEND_URL` | `https://build-in-public-rho.vercel.app` |
 | `GROQ_API_KEY` | Chave da Groq (console.groq.com → API Keys). Marque como **Sensitive**. Sem ela, a importação com IA fica desligada e a simples continua funcionando. |
+| `YOUTUBE_API_KEY` | Chave da YouTube Data API v3 (console.cloud.google.com → APIs e serviços → Biblioteca → "YouTube Data API v3" → Credenciais). Marque como **Sensitive**. Sem ela, só a importação de playlists fica desligada. |
 | `GROQ_MODEL` | Opcional. Padrão: `openai/gpt-oss-120b` (precisa aceitar saída estruturada estrita). |
 
 Variáveis novas só valem a partir da próxima publicação (um push na `main` ou **Redeploy** no painel).
