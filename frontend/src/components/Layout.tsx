@@ -88,12 +88,14 @@ function NavItem({ to, label, icon: Icon, drawer = false }: { to: string; label:
       to={to}
       end={to === "/"}
       className={({ isActive }) =>
-        `flex items-center gap-2.5 whitespace-nowrap rounded-lg text-[13.5px] transition-colors ${drawer ? "px-3 py-3" : "px-3 py-2"} ${
+        `flex items-center gap-2.5 whitespace-nowrap rounded-lg text-[13.5px] transition-colors ${drawer ? "px-3 py-3" : "px-2.5 py-2 2xl:px-3"} ${
           isActive ? "bg-accent font-[560] text-on-accent shadow-[0_6px_20px_var(--glow)]" : "text-muted hover:bg-raised hover:text-ink"
         }`
       }
     >
-      <Icon size={17} />
+      <span className={drawer ? "" : "hidden 2xl:inline"}>
+        <Icon size={17} />
+      </span>
       {label}
     </NavLink>
   );
@@ -292,18 +294,18 @@ export function Layout() {
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-30 border-b border-line bg-canvas/85 backdrop-blur">
-        <div className="mx-auto flex h-[60px] max-w-[1440px] items-center gap-4 px-4 sm:px-6 xl:px-8">
+        <div className="mx-auto flex h-[60px] max-w-[1440px] items-center gap-3 px-4 sm:px-6 xl:px-6 2xl:gap-4 2xl:px-8">
           <Link to="/" aria-label="DevTrack, início" className="shrink-0">
             <Logo />
           </Link>
-          <nav aria-label="Principal" className="ml-4 hidden items-center gap-1 xl:flex">
+          <nav aria-label="Principal" className="ml-2 hidden min-w-0 items-center gap-0.5 xl:flex 2xl:ml-4 2xl:gap-1">
             {MAIN.map(([to, label, icon]) => (
               <NavItem key={to} to={to} label={label} icon={icon} />
             ))}
             <MoreMenu />
           </nav>
           <div className="ml-auto flex items-center gap-2">
-            <div className="hidden w-[300px] xl:block 2xl:w-[360px]">
+            <div className="hidden w-[190px] xl:block 2xl:w-[360px]">
               <GlobalSearch />
             </div>
             <ThemeToggle />

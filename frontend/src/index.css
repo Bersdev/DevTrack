@@ -66,6 +66,22 @@
   --font-mono: "JetBrains Mono Variable", ui-monospace, Consolas, monospace;
 }
 
+/* Nada pode alargar a página: sem rolagem horizontal. `clip` (e não `hidden`) mantém o menu fixo funcionando. */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* Campos com menos de 16px fazem o iPhone dar zoom ao tocar, e a página fica "mexendo". */
+@media (max-width: 1023px) {
+  input,
+  select,
+  textarea,
+  .control {
+    font-size: 16px;
+  }
+}
+
 html {
   font-feature-settings: "cv01", "ss03", "cv11";
 }

@@ -1,5 +1,13 @@
 # Alterações
 
+## 2026-11-28 (correção de layout)
+
+### Corrigido
+
+- Desktop entre 1280 e 1535 px: o menu superior não cabia e criava uma barra de rolagem horizontal na página. Abaixo de 1536 px os itens ficam só com texto e a busca fica mais estreita.
+- Celular: campos de texto com menos de 16 px faziam o iPhone dar zoom ao tocar, e a página ficava mexendo. Agora têm 16 px em telas menores que 1024 px.
+- Trava `overflow-x: clip` em `html` e `body`: nenhum elemento consegue mais alargar a página.
+
 ## 2026-11-28 (Biblioteca de vídeos e novo menu)
 
 ### Adicionado
