@@ -2,6 +2,10 @@
 
 ## 2026-11-28 (mapas no estilo roadmap.sh)
 
+### Adicionado
+
+- O importador de mapas entende **trilhas por fases** (JSON com `phase`, `topic`, `practice`, `milestone` e `post`, `parent`, `side` e `resources`, sem posições): o app desenha o mapa (fase na espinha, teoria à esquerda, prática à direita, projeto e post embaixo) e mostra descrição, critério de conclusão, duração e recursos no painel do tópico. Links de recursos só http(s).
+
 ### Alterado
 
 - A tela do mapa usa a **tela inteira** (sem margens), com ajuste automático do zoom e o painel do tópico flutuando por cima.

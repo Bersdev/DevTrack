@@ -265,3 +265,67 @@ def test_trilha_vira_mapa_visual(client):
 def test_trilha_vazia_nao_vira_mapa(client):
     trilha = client.post(PATHS, json={"title": "Vazia"}).json()
     assert client.post(f"{PATHS}/{trilha['id']}/to-map").status_code == 422
+
+
+# ---------- formato com fases (sem posições) ----------
+
+
+def _fase_json():
+    def no(id, tipo, ordem, titulo, rotulo=None, lado="center", pai=None, **extra):
+        dados = {"id": id, "type": tipo, "order": ordem, "title": titulo, "side": lado, "parent": pai, "resources": []}
+        if rotulo:
+            dados["label"] = rotulo
+        dados.update(extra)
+        return dados
+
+    nos = [
+        no("fase-0", "phase", 0, "Preparação e ambiente", "Fase 0", duration="1 semana", description="Monte o ambiente.", exitCriteria="Rodar um programa.",
+           resources=[{"title": "Python.org", "url": "https://python.org", "kind": "docs", "platform": "web", "cost": "Grátis", "free": True},
+                      {"title": "Ruim", "url": "javascript:alert(1)"}]),
+        no("fase-0-topic-1", "topic", 1, "Terminal básico", None, "left", "fase-0"),
+        no("fase-0-topic-2", "topic", 2, "Git", None, "left", "fase-0"),
+        no("fase-0-practice-1", "practice", 3, "Instalar o Python", None, "right", "fase-0"),
+        no("fase-0-milestone", "milestone", 4, "Projeto: Olá mundo", "Entrega", "center", "fase-0"),
+        no("fase-0-post", "post", 5, "Post no LinkedIn", None, "center", "fase-0"),
+        no("fase-1", "phase", 6, "Lógica", "Fase 1"),
+        no("fase-1-topic-1", "topic", 7, "Variáveis", None, "left", "fase-1"),
+    ]
+    arestas = [
+        {"id": "a", "source": "fase-0", "target": "fase-1", "type": "sequence"},
+        {"id": "b", "source": "fase-0", "target": "fase-0-topic-1", "type": "branch"},
+    ]
+    return {"schemaVersion": 1, "id": "x", "title": "Programação na Era da IA", "nodes": nos, "edges": arestas, "statuses": ["todo", "learning", "done", "skipped"]}
+
+
+def test_importa_formato_com_fases_e_desenha_o_mapa(client):
+    mapa = _mapa(client, _fase_json())
+    assert mapa["title"] == "Programação na Era da IA" and mapa["source"] == "phases"
+    nos = {n["id"]: n for n in mapa["graph"]["nodes"]}
+    assert nos["fase-0"]["type"] == "topic" and nos["fase-0"]["label"] == "Fase 0 · Preparação e ambiente"
+    assert nos["fase-0-topic-1"]["type"] == "subtopic" and nos["fase-0-topic-1"]["x"] < nos["fase-0"]["x"]  # teoria à esquerda
+    assert nos["fase-0-practice-1"]["x"] > nos["fase-0"]["x"]  # prática à direita
+    assert nos["fase-0-milestone"]["y"] > nos["fase-0"]["y"] and nos["fase-0-post"]["y"] > nos["fase-0-milestone"]["y"]
+    assert nos["fase-1"]["y"] > nos["fase-0-post"]["y"]  # a fase seguinte vem depois do bloco
+    assert mapa["progress"]["total"] == 8  # fases, tópicos, prática, projeto e post contam
+
+
+def test_formato_com_fases_guarda_descricao_criterio_e_recursos_seguros(client):
+    nos = {n["id"]: n for n in _mapa(client, _fase_json())["graph"]["nodes"]}
+    info = nos["fase-0"]["info"]
+    assert info["description"] == "Monte o ambiente." and info["exit"] == "Rodar um programa." and info["duration"] == "1 semana"
+    assert info["resources"] == [{"title": "Python.org", "url": "https://python.org", "kind": "docs", "cost": "Grátis"}]
+    assert nos["fase-0-topic-1"]["info"] is None
+
+
+def test_formato_com_fases_liga_a_espinha_e_os_ramos(client):
+    arestas = _mapa(client, _fase_json())["graph"]["edges"]
+    pares = {(e["source"], e["target"], e["dashed"]) for e in arestas}
+    assert ("fase-0", "fase-0-topic-1", True) in pares and ("fase-0", "fase-0-practice-1", True) in pares
+    assert ("fase-0", "fase-0-milestone", False) in pares and ("fase-0-milestone", "fase-0-post", False) in pares
+    assert ("fase-0-post", "fase-1", False) in pares
+
+
+def test_formato_com_fases_sem_nenhuma_fase_e_recusado(client):
+    dados = _fase_json()
+    dados["nodes"] = [n for n in dados["nodes"] if n["type"] != "phase"]
+    assert _importar(client, dados).status_code == 422

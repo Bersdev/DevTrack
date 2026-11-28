@@ -12,6 +12,7 @@ import type { RoadmapMapDetail, RoadmapMapSummary } from "../lib/types";
 const MAX_FILE_BYTES = 2_000_000;
 const SOURCE: Record<RoadmapMapSummary["source"], string> = {
   roadmapsh: "roadmap.sh",
+  phases: "Trilha por fases",
   outline: "Texto em tópicos",
   csv: "CSV",
   path: "De uma lista",
@@ -159,6 +160,36 @@ function NodePanel({ map, nodeId, onClose }: { map: RoadmapMapDetail; nodeId: st
           ✕
         </button>
       </div>
+      {node.info && (
+        <div className="mt-3 space-y-3 text-[13px]">
+          {node.info.duration && <p className="text-[12px] text-faint">Duração: {node.info.duration}</p>}
+          {node.info.description && <p className="whitespace-pre-line text-muted">{node.info.description}</p>}
+          {node.info.exit && (
+            <div className="rounded-lg border border-line bg-raised/50 p-3">
+              <p className="mb-1 text-[11.5px] font-medium uppercase tracking-[0.06em] text-faint">Critério de conclusão</p>
+              <p className="text-ink">{node.info.exit}</p>
+            </div>
+          )}
+          {node.info.resources.length > 0 && (
+            <div>
+              <p className="mb-1.5 text-[11.5px] font-medium uppercase tracking-[0.06em] text-faint">Recursos</p>
+              <ul className="space-y-1.5">
+                {node.info.resources.map((resource) => (
+                  <li key={resource.url}>
+                    <a href={resource.url} target="_blank" rel="noreferrer noopener" className="flex items-start gap-2 rounded-lg border border-line px-3 py-2 text-accent-ink hover:border-accent hover:bg-raised">
+                      <ExternalLink size={14} className="mt-0.5 shrink-0" />
+                      <span className="min-w-0">
+                        <span className="block [overflow-wrap:anywhere]">{resource.title}</span>
+                        {(resource.kind || resource.cost) && <span className="block text-[11.5px] text-faint">{[resource.kind, resource.cost].filter(Boolean).join(" · ")}</span>}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
       {links.length > 0 && (
         <div className="mt-3">
           <p className="mb-1.5 text-[12px] font-medium uppercase tracking-[0.06em] text-faint">Links</p>

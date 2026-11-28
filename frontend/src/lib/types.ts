@@ -369,7 +369,7 @@ export interface MapProgress {
 export interface RoadmapMapSummary {
   id: number;
   title: string;
-  source: "roadmapsh" | "outline" | "csv" | "path";
+  source: "roadmapsh" | "phases" | "outline" | "csv" | "path";
   created_at: string;
   progress: MapProgress;
 }

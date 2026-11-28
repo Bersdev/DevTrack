@@ -18,6 +18,13 @@ export interface MapNode {
   links: { label: string; url: string }[];
   dashed: boolean;
   stroke: string | null;
+  /** Detalhes do tópico (trilhas por fases): descrição, critério de conclusão, duração e recursos. */
+  info?: {
+    description: string;
+    exit: string;
+    duration: string;
+    resources: { title: string; url: string; kind: string; cost: string }[];
+  } | null;
 }
 
 export interface MapEdge {
