@@ -25,8 +25,7 @@ function Thumb({ project }: { project: Project }) {
     return <img src={project.image_url} alt="" onError={() => setFailed(true)} className="size-16 shrink-0 rounded-xl border border-line object-cover" loading="lazy" />;
   }
   return (
-    <span className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl border border-line bg-[linear-gradient(140deg,var(--raised),var(--canvas))] text-accent-ink" aria-hidden="true">
-      <span className="absolute -right-3 -top-3 size-10 rounded-full bg-[var(--glow)] blur-md" />
+    <span className="dither-soft relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl border border-line bg-raised text-faint" aria-hidden="true">
       <Code2 size={24} />
     </span>
   );

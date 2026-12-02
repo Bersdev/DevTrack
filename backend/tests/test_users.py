@@ -42,7 +42,7 @@ def test_perfil_recusa_nome_nulo(client):
 
 def test_configuracoes_padrao_usam_tema_escuro(client):
     configuracoes = client.get(f"{ME}/settings").json()
-    assert configuracoes["theme"] == "dark"
+    assert configuracoes["theme"] == "light"
 
 
 def test_editar_configuracoes(client):

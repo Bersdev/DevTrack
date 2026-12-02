@@ -74,6 +74,20 @@ export function GlobalSearch() {
     return () => document.removeEventListener("mousedown", close);
   }, []);
 
+  // Atalho "/" foca a busca, como em terminais e no GitHub.
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement;
+      if (event.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) && !target.isContentEditable && input.current && input.current.offsetParent) {
+        event.preventDefault();
+        input.current.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   function go(result: Result) {
     setOpen(false);
     setTerm("");
@@ -85,12 +99,13 @@ export function GlobalSearch() {
     <div ref={box} className="relative w-full max-w-[460px]">
       <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" aria-hidden="true" />
       <input
+        ref={input}
         type="search"
         role="combobox"
         aria-expanded={showList}
         aria-controls={listId}
         aria-label="Buscar roadmaps, projetos, cursos, tarefas e metas"
-        placeholder="Buscar roadmaps, projetos, cursos..."
+        placeholder="Buscar ( / )"
         value={term}
         onFocus={() => setOpen(true)}
         onChange={(event) => {
@@ -106,10 +121,10 @@ export function GlobalSearch() {
           else return;
           event.preventDefault();
         }}
-        className="h-10 w-full rounded-lg border border-line bg-surface pl-9 pr-3 text-[13px] text-ink transition-colors placeholder:text-faint hover:border-line-strong focus-visible:border-transparent"
+        className="h-10 w-full rounded-[10px] border border-line-strong bg-raised pl-9 pr-3 text-[14px] text-ink placeholder:text-faint hover:border-ink focus-visible:border-accent [box-shadow:inset_0_2px_0_rgb(0_0_0/0.08)]"
       />
       {showList && (
-        <ul id={listId} role="listbox" className="absolute left-0 right-0 top-12 z-30 overflow-hidden rounded-lg border border-line bg-surface py-1 shadow-[0_12px_32px_rgb(0_0_0/0.45)]">
+        <ul id={listId} role="listbox" className="absolute left-0 right-0 top-12 z-30 overflow-hidden rounded-2xl border border-line-strong bg-surface p-1 shadow-[0_3px_0_var(--line)]">
           {results.length === 0 ? (
             <li className="px-3 py-2.5 text-[13px] text-muted">Nada encontrado para “{term.trim()}”.</li>
           ) : (
@@ -123,13 +138,13 @@ export function GlobalSearch() {
                   event.preventDefault();
                   go(result);
                 }}
-                className={`flex cursor-pointer items-center justify-between gap-3 px-3 py-2 text-[13px] ${index === active ? "bg-raised" : ""}`}
+                className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-[13px] ${index === active ? "bg-accent text-on-accent" : ""}`}
               >
                 <span className="min-w-0">
-                  <span className="block truncate text-ink">{result.title}</span>
-                  {result.detail && <span className="block truncate text-xs text-faint">{result.detail}</span>}
+                  <span className="block truncate">{result.title}</span>
+                  {result.detail && <span className="block truncate text-xs opacity-70">{result.detail}</span>}
                 </span>
-                <span className="shrink-0 rounded bg-raised px-1.5 py-0.5 text-[11px] text-muted">{result.kind}</span>
+                <span className="tag shrink-0 rounded-[5px] border border-current px-1.5 opacity-80">{result.kind}</span>
               </li>
             ))
           )}

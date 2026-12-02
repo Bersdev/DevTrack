@@ -20,7 +20,7 @@ function StageIcon({ state }: { state: StageState }) {
     );
   if (state === "current")
     return (
-      <span className="grid size-7 place-items-center rounded-full border-2 border-accent bg-accent/10 shadow-[0_0_0_4px_var(--glow)]">
+      <span className="grid size-7 place-items-center rounded-full border-2 border-accent bg-accent/10">
         <span className="size-2.5 rounded-full bg-accent" />
       </span>
     );

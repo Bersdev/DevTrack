@@ -81,13 +81,13 @@ export function LineChart({
         >
           <defs>
             <linearGradient id={gradient} x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.28" />
-              <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
+              <stop offset="0%" stopColor="var(--chart)" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="var(--chart)" stopOpacity="0.03" />
             </linearGradient>
           </defs>
           {ticks.map((tick) => (
             <g key={tick}>
-              <line x1={left} x2={width - right} y1={y(tick * max)} y2={y(tick * max)} stroke="var(--line)" strokeDasharray={tick ? "3 4" : undefined} />
+              <line x1={left} x2={width - right} y1={y(tick * max)} y2={y(tick * max)} stroke="var(--line)" strokeDasharray={tick ? "2 4" : undefined} />
               <text x={left - 8} y={y(tick * max) + 4} textAnchor="end" fontSize="10.5" fill="var(--faint)">
                 {axisFormat(Math.round(tick * max))}
               </text>
@@ -103,14 +103,13 @@ export function LineChart({
           {points.length > 0 && (
             <>
               <path d={area} fill={`url(#${gradient})`} />
-              <path d={line} fill="none" stroke="var(--accent)" strokeWidth="2.25" strokeLinejoin="round" strokeLinecap="round" />
+              <path d={line} fill="none" stroke="var(--chart)" strokeWidth="2.25" strokeLinejoin="round" strokeLinecap="round" />
             </>
           )}
           {current && (
             <g>
               <line x1={x(shown)} x2={x(shown)} y1={top} y2={top + innerH} stroke="var(--line-strong)" strokeDasharray="2 3" />
-              <circle cx={x(shown)} cy={y(current.value)} r="9" fill="var(--accent)" opacity="0.18" />
-              <circle cx={x(shown)} cy={y(current.value)} r="4.5" fill="var(--accent)" stroke="var(--surface)" strokeWidth="2" />
+              <rect x={x(shown) - 5} y={y(current.value) - 5} width="10" height="10" rx="3" fill="var(--chart)" stroke="var(--surface)" strokeWidth="2.5" />
               <Bubble x={Math.min(Math.max(x(shown), left + 40), width - right - 40)} y={Math.max(14, y(current.value) - 16)} text={`${current.label}: ${format(current.value)}`} />
             </g>
           )}
@@ -118,7 +117,7 @@ export function LineChart({
         )}
       </div>
       <details className="mt-1 text-sm text-muted">
-        <summary className="cursor-pointer text-xs text-faint">Ver dados em tabela</summary>
+        <summary className="cursor-pointer text-xs text-faint">ver dados em tabela</summary>
         <table className="mt-2 w-full text-left text-sm">
           <tbody>
             {points.map((point) => (
@@ -138,8 +137,8 @@ function Bubble({ x, y, text }: { x: number; y: number; text: string }) {
   const width = text.length * 6.4 + 14;
   return (
     <g transform={`translate(${x - width / 2},${y - 14})`}>
-      <rect width={width} height={20} rx={6} fill="var(--raised)" stroke="var(--line-strong)" />
-      <text x={width / 2} y={13.5} textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--ink)">
+      <rect width={width} height={22} rx={6} fill="var(--display)" />
+      <text x={width / 2} y={13.5} textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--display-ink)">
         {text}
       </text>
     </g>
@@ -169,29 +168,30 @@ export function shortMinutes(value: number): string {
   return minutes ? `${hours}h${String(minutes).padStart(2, "0")}` : `${hours}h`;
 }
 
-/** Anel de progresso, com o conteúdo central livre (ex.: "3/5"). */
+/** Botão giratório (knob): marcas em volta acendem até o valor; o miolo mostra o conteúdo (ex.: "3/5"). */
 export function Ring({ value, size = 128, stroke = 11, label, children }: { value: number; size?: number; stroke?: number; label: string; children?: React.ReactNode }) {
-  const radius = (size - stroke) / 2;
-  const length = 2 * Math.PI * radius;
+  const ticks = 30;
   const clamped = Math.min(100, Math.max(0, value));
+  const filled = Math.round((clamped / 100) * ticks);
+  const outer = size / 2 - 2;
+  const inner = outer - stroke - 2;
+  const center = size / 2;
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }} role="progressbar" aria-label={label} aria-valuenow={clamped} aria-valuemin={0} aria-valuemax={100}>
-      <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="var(--raised)" strokeWidth={stroke} />
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          stroke="var(--accent)"
-          strokeWidth={stroke}
-          strokeLinecap="round"
-          strokeDasharray={length}
-          strokeDashoffset={length * (1 - clamped / 100)}
-          style={{ transition: "stroke-dashoffset 0.6s ease", filter: "drop-shadow(0 0 6px var(--glow))" }}
-        />
+      <svg width={size} height={size} aria-hidden="true">
+        {Array.from({ length: ticks }, (_, index) => {
+          const angle = (index / ticks) * 2 * Math.PI - Math.PI / 2;
+          const cos = Math.cos(angle);
+          const sin = Math.sin(angle);
+          return <line key={index} x1={center + inner * cos} y1={center + inner * sin} x2={center + outer * cos} y2={center + outer * sin} stroke={index < filled ? "var(--accent)" : "var(--line)"} strokeWidth="3" strokeLinecap="round" />;
+        })}
       </svg>
-      <div className="absolute inset-0 grid place-items-center text-center">{children}</div>
+      <div
+        className="absolute grid place-items-center rounded-full border border-[var(--key-edge)] bg-[var(--key)] text-center"
+        style={{ inset: stroke + 8, boxShadow: "inset 0 2px 0 var(--key-hi), 0 3px 0 var(--key-edge)" }}
+      >
+        {children}
+      </div>
     </div>
   );
 }

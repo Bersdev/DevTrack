@@ -1,5 +1,21 @@
 # Alterações
 
+## 2026-12-02 (redesenho visual: teclado vintage)
+
+### Alterado
+
+- **Visual novo**, escolhido entre propostas do catálogo escape-the-slop (direção "Objetos de dev", do **Serenity UI**): o app é um teclado vintage sobre uma mesa bege. Detalhes em `docs/REDESIGN.md`.
+- **Navegação como teclado:** uma fileira de teclas fixa na base da tela (uma tecla por área, **Alt+1 a Alt+7**, mais a tecla "Mais"); a tecla da página aberta fica pressionada e laranja. No celular, só os ícones.
+- **Objetos no lugar de cartões:** botões são teclas com relevo que afundam ao apertar; cartões são placas com legenda serigrafada em mono; os números dos indicadores aparecem em **displays âmbar**; o progresso é uma **fileira de teclas acesas**; o medidor de metas e de roadmap é um **botão giratório** com marcas; o carregamento são três teclas que afundam em sequência; o nível e o XP ficam num display no cabeçalho.
+- **Tipografia:** Instrument Serif nos títulos (grandes, com itálico no destaque), Instrument Sans no texto e JetBrains Mono nos rótulos e números.
+- **Temas:** Bege (claro, padrão) e Grafite (escuro), com acento laranja (sem roxo, sem verde-limão, sem brilhos). Dependências: `@fontsource/instrument-serif` e `@fontsource-variable/instrument-sans` adicionadas; `@fontsource-variable/inter` removida.
+- Landing com um teclado de teclas em que as letras de DEVTRACK estão pressionadas; Login refeito.
+- Tema padrão de **novas contas** agora é o claro (`light`); contas existentes mantêm a escolha atual. Busca: o atalho `/` foca o campo. Botões aceitam atalho opcional (`keys="Alt+C"`).
+
+### Verificação
+
+- Sem rolagem horizontal em 390 px nas telas conferidas; build, testes do frontend (87) e do backend (345) passando.
+
 ## 2026-11-28 (renomeação completa para DevTrack)
 
 ### Alterado

@@ -1,48 +1,68 @@
-@import "@fontsource-variable/inter";
+@import "@fontsource/instrument-serif";
+@import "@fontsource/instrument-serif/400-italic.css";
+@import "@fontsource-variable/instrument-sans";
 @import "@fontsource-variable/jetbrains-mono";
 @import "tailwindcss";
 
 /*
- * "Instrumento de precisão": superfícies quase pretas, bordas finas no lugar de sombras
- * e um único acento verde-limão para a ação principal e o progresso. Dark é o padrão.
+ * "Teclado vintage" (inspirado no Serenity UI, do escape-the-slop): o app é um objeto sobre a mesa.
+ * A navegação é uma fileira de teclas fixa na base da tela, os botões são teclas com relevo que afundam,
+ * os cartões são placas com legenda serigrafada, os números aparecem em displays âmbar e o progresso é
+ * uma fileira de teclas acesas. Títulos em serifada de contraste (Instrument Serif), texto em Instrument Sans
+ * e rótulos em mono. Sem gradiente, sem brilho e sem roxo. Dois temas: Bege (claro, padrão) e Grafite (escuro).
+ * Os nomes dos tokens são os mesmos de antes, então as telas herdam as cores novas.
  */
 :root,
-[data-theme="dark"] {
-  color-scheme: dark;
-  --canvas: #08090a;
-  --surface: #0f1011;
-  --raised: #18191c;
-  --line: #23252a;
-  --line-strong: #383b3f;
-  --ink: #f2f3f5;
-  --muted: #a3a9b3;
-  --faint: #7d838d;
-  --accent: #d6f34b;
-  --accent-ink: #d6f34b;
-  --on-accent: #0b0d02;
-  --chart: #b9d63a;
-  --ok: #4cc38a;
-  --danger: #f07167;
-  --glow: rgb(214 243 75 / 0.14);
-}
-
 [data-theme="light"] {
   color-scheme: light;
-  --canvas: #f7f7f8;
-  --surface: #ffffff;
-  --raised: #eff0f2;
-  --line: #e2e4e8;
-  --line-strong: #c9ccd2;
-  --ink: #0d0e10;
-  --muted: #4a505a;
-  --faint: #646a74;
-  --accent: #c8e83c;
-  --accent-ink: #4b6100;
-  --on-accent: #0b0d02;
-  --chart: #84a10f;
-  --ok: #137a4e;
-  --danger: #c2382d;
-  --glow: rgb(132 161 15 / 0.12);
+  --canvas: #ebe3cf; /* a mesa */
+  --surface: #f7f1e1; /* placa */
+  --raised: #e0d6bd; /* rebaixo, campo */
+  --line: #cfc3a4;
+  --line-strong: #8c7b5a;
+  --key: #fbf7ea; /* tecla */
+  --key-edge: #b3a47f; /* lateral da tecla */
+  --key-hi: #ffffff; /* brilho do topo da tecla */
+  --ink: #2a2018;
+  --muted: #5c4f3b;
+  --faint: #6c6049;
+  --accent: #c8401a; /* tecla laranja */
+  --accent-edge: #8c2a0e;
+  --accent-ink: #b3360f;
+  --on-accent: #ffffff;
+  --chart: #c8401a;
+  --ok: #2f6b3a;
+  --danger: #b3261e;
+  --display: #2a2018; /* tela do display */
+  --display-ink: #ffc34d; /* âmbar */
+  --dot: #cfc3a4;
+  --glow: transparent;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #1b1916;
+  --surface: #24211d;
+  --raised: #2e2a25;
+  --line: #3a352e;
+  --line-strong: #7b705c;
+  --key: #3a352e;
+  --key-edge: #0f0e0c;
+  --key-hi: #4d463b;
+  --ink: #f0e8d4;
+  --muted: #c4baa2;
+  --faint: #988e78;
+  --accent: #ff7a45;
+  --accent-edge: #a8421a;
+  --accent-ink: #ff9266;
+  --on-accent: #1b1916;
+  --chart: #ff7a45;
+  --ok: #8fd49b;
+  --danger: #ff8b7d;
+  --display: #0f0e0c;
+  --display-ink: #ffc34d;
+  --dot: #3a352e;
+  --glow: transparent;
 }
 
 @theme inline {
@@ -60,10 +80,17 @@
   --color-chart: var(--chart);
   --color-ok: var(--ok);
   --color-danger: var(--danger);
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  /* Títulos usam a mesma Inter, com peso médio e espaçamento justo (ver .font-serif abaixo). */
-  --font-serif: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, Consolas, monospace;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
+  --radius-3xl: 22px;
+  --radius-4xl: 26px;
 }
 
 /* Nada pode alargar a página: sem rolagem horizontal. `clip` (e não `hidden`) mantém o menu fixo funcionando. */
@@ -82,10 +109,6 @@ body {
   }
 }
 
-html {
-  font-feature-settings: "cv01", "ss03", "cv11";
-}
-
 body {
   background: var(--canvas);
   color: var(--ink);
@@ -95,14 +118,16 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Títulos: peso 560 e tracking negativo, sem negrito pesado. */
+/* Títulos: serifada de contraste. A Instrument Serif é estreita e pequena, então o zoom a equilibra. */
 .font-serif {
-  font-weight: 560;
-  letter-spacing: -0.022em;
+  zoom: 1.18;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent-ink);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -114,19 +139,20 @@ body {
 @layer components {
   .control {
     width: 100%;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    background: color-mix(in srgb, var(--canvas) 70%, var(--surface));
-    padding: 0.5rem 0.7rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: var(--raised);
+    padding: 0.5rem 0.8rem;
     color: var(--ink);
-    transition: border-color 0.15s;
+    box-shadow: inset 0 2px 0 rgb(0 0 0 / 0.08);
   }
   .control:hover {
-    border-color: var(--line-strong);
+    border-color: var(--ink);
   }
   .control:focus-visible {
-    outline-offset: 0;
-    border-color: transparent;
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: inset 0 2px 0 rgb(0 0 0 / 0.08), 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
   }
   .control::placeholder {
     color: var(--faint);
@@ -134,16 +160,152 @@ body {
   .prose-note {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    font-size: 1rem;
+    font-size: 1.02rem;
     line-height: 1.7;
   }
   .num {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.04em;
+  }
+  /* Serigrafia: rótulo pequeno em mono, como o texto impresso numa placa. */
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
   }
   .hairline {
     box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  /* Placa: o cartão do painel, com bisel claro no topo e uma sombra dura embaixo. */
+  .card {
+    min-width: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 18px;
+    background: var(--surface);
+    box-shadow:
+      inset 0 1px 0 var(--key-hi),
+      0 3px 0 var(--line);
+  }
+  /* Parafusos nos quatro cantos, só nas placas de destaque. */
+  .screws {
+    background-image:
+      radial-gradient(circle 3.5px at 14px 14px, var(--line-strong) 0 2.5px, transparent 3px),
+      radial-gradient(circle 3.5px at calc(100% - 14px) 14px, var(--line-strong) 0 2.5px, transparent 3px),
+      radial-gradient(circle 3.5px at 14px calc(100% - 14px), var(--line-strong) 0 2.5px, transparent 3px),
+      radial-gradient(circle 3.5px at calc(100% - 14px) calc(100% - 14px), var(--line-strong) 0 2.5px, transparent 3px);
+  }
+  /* Display: tela escura com números âmbar. */
+  .display {
+    border-radius: 10px;
+    background: var(--display);
+    color: var(--display-ink);
+    font-family: var(--font-mono);
+    box-shadow: inset 0 3px 0 rgb(0 0 0 / 0.4);
+  }
+
+  /* Tecla: relevo com lateral e sombra dura; ao apertar, ela afunda. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 2.4rem;
+    margin-bottom: 3px;
+    border: 1px solid var(--key-edge);
+    border-radius: 10px;
+    background: var(--key);
+    padding: 0 1rem;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow:
+      inset 0 1px 0 var(--key-hi),
+      0 3px 0 var(--key-edge);
+    transition: transform 0.06s, box-shadow 0.06s, background-color 0.15s;
+  }
+  .btn:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--key) 85%, var(--accent));
+  }
+  .btn:active:not(:disabled),
+  .btn[aria-pressed="true"] {
+    transform: translateY(2px);
+    box-shadow:
+      inset 0 1px 0 var(--key-hi),
+      0 1px 0 var(--key-edge);
+  }
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  .btn-primary {
+    border-color: var(--accent-edge);
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.35),
+      0 3px 0 var(--accent-edge);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--accent);
+    filter: brightness(1.07);
+  }
+  .btn-primary:active:not(:disabled) {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.35),
+      0 1px 0 var(--accent-edge);
+  }
+  .btn-danger {
+    border-color: var(--danger);
+    background: var(--key);
+    color: var(--danger);
+    box-shadow:
+      inset 0 1px 0 var(--key-hi),
+      0 3px 0 color-mix(in srgb, var(--danger) 55%, var(--key-edge));
+  }
+  kbd {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    opacity: 0.6;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    padding: 0 3px;
+  }
+
+  /* Progresso: uma fileira de teclas; as acesas ficam laranja. */
+  .blocks {
+    position: relative;
+    height: 12px;
+    background: repeating-linear-gradient(90deg, var(--raised) 0 9px, transparent 9px 11px);
+  }
+  .blocks > span {
+    display: block;
+    height: 100%;
+    background: repeating-linear-gradient(90deg, var(--accent) 0 9px, transparent 9px 11px);
+  }
+  /* Barras de progresso feitas à mão também viram fileiras de teclas. */
+  [role="progressbar"].overflow-hidden {
+    height: 12px;
+    -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 9px, transparent 9px 11px);
+    mask-image: repeating-linear-gradient(90deg, #000 0 9px, transparent 9px 11px);
+  }
+
+  /* Barras de gráfico: tecla alta, com o brilho do topo. */
+  .dither {
+    background: var(--chart);
+    box-shadow: inset 0 3px 0 rgb(255 255 255 / 0.3);
+  }
+  .dither-soft {
+    background: var(--raised);
+  }
+  /* Fundo pontilhado, como o furo de uma placa perfurada. */
+  .dots {
+    background-image: radial-gradient(var(--dot) 1.2px, transparent 1.3px);
+    background-size: 18px 18px;
   }
 }
 
@@ -152,22 +314,35 @@ dialog {
   color: var(--ink);
 }
 dialog::backdrop {
-  background: rgb(0 0 0 / 0.7);
-  backdrop-filter: blur(2px);
+  background: rgb(27 25 22 / 0.55);
 }
 
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+/* Carregador: três teclas que acendem em sequência. */
+.key-loader {
+  display: inline-flex;
+  gap: 5px;
 }
-.rise {
-  animation: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+.key-loader i {
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--key-edge);
+  border-radius: 5px;
+  background: var(--key);
+  box-shadow: 0 2px 0 var(--key-edge);
+  animation: key-press 1s ease-in-out infinite;
+  animation-delay: calc(var(--n) * 0.18s);
+}
+@keyframes key-press {
+  0%,
+  60%,
+  100% {
+    transform: none;
+    background: var(--key);
+  }
+  30% {
+    transform: translateY(2px);
+    background: var(--accent);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -176,5 +351,17 @@ dialog::backdrop {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
+}
+
+/* A tecla da página aberta fica pressionada e laranja. */
+.btn[aria-current="page"] {
+  border-color: var(--accent-edge);
+  background: var(--accent);
+  color: var(--on-accent);
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    0 1px 0 var(--accent-edge);
 }

@@ -285,7 +285,7 @@ function ItemRow({ item, weekDays }: { item: ScheduleItem; weekDays: string[] })
 
 function DayColumn({ day, isToday, weekDays, onAdd }: { day: ScheduleDay; isToday: boolean; weekDays: string[]; onAdd: () => void }) {
   return (
-    <section aria-label={weekdayLabel(day.date)} className={`flex min-w-0 flex-col rounded-2xl border bg-surface p-3.5 ${isToday ? "border-accent/60 shadow-[0_0_0_1px_var(--accent),0_10px_30px_var(--glow)]" : "border-line"}`}>
+    <section aria-label={weekdayLabel(day.date)} className={`flex min-w-0 flex-col rounded-2xl border bg-surface p-3.5 ${isToday ? "border-accent ring-1 ring-accent" : "border-line"}`}>
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="text-[14px] font-[600]">
           {weekdayLabel(day.date)}

@@ -363,7 +363,7 @@ export function RoadmapsPage() {
         title="Minhas listas"
         description="Trilhas com etapas e conteúdos para organizar o que você estuda em outras fontes."
         action={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Link to="/roadmaps" className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line bg-surface px-3 text-[13px] hover:border-line-strong hover:bg-raised">
               <Map size={14} /> Ver mapas
             </Link>

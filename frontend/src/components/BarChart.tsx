@@ -34,7 +34,7 @@ export function BarChart({
       <figcaption className="sr-only">{title}</figcaption>
       <p className="mb-1 h-5 text-xs text-faint">{caption}</p>
       <div
-        className="flex items-end gap-0.5 border-b border-line"
+        className="flex items-end gap-1 border-b border-line"
         style={{ height }}
         role="img"
         aria-label={title}
@@ -50,7 +50,7 @@ export function BarChart({
               onClick={() => setActive(index)}
             >
               <div
-                className={`w-full rounded-t-[4px] bg-chart transition-opacity ${active !== null && active !== index ? "opacity-50" : ""}`}
+                className={`dither w-full rounded-t-[6px] ${active !== null && active !== index ? "opacity-40" : ""}`}
                 style={{ height: barHeight }}
               />
             </div>
@@ -76,7 +76,7 @@ export function BarChart({
         })}
       </div>
       <details className="mt-2 text-sm text-muted">
-        <summary className="cursor-pointer text-xs text-faint">Ver dados em tabela</summary>
+        <summary className="cursor-pointer text-xs text-faint">ver dados em tabela</summary>
         <table className="mt-2 w-full text-left text-sm">
           <thead>
             <tr className="text-faint">

@@ -115,7 +115,7 @@ export function LibraryPage() {
         title="Aulas"
         description="Seus cursos e vídeos de referência, organizados por tecnologia, para assistir sem sair da plataforma."
         action={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button onClick={() => setDialog("playlist")}>
               <Download size={15} /> Importar playlist
             </Button>

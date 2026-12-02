@@ -48,7 +48,7 @@ function DeleteAccount() {
     (password: string) => api.delete("/users/me", { password }),
     () => {
       client.clear();
-      document.documentElement.dataset.theme = "dark";
+      document.documentElement.dataset.theme = "light";
       navigate("/entrar");
     },
   );
@@ -105,8 +105,8 @@ export function SettingsPage() {
                 value={settings.theme}
                 onChange={(event) => update.mutate({ theme: event.target.value as Settings["theme"] })}
                 choices={[
-                  ["dark", "Escuro"],
-                  ["light", "Claro"],
+                  ["dark", "Grafite (escuro)"],
+                  ["light", "Bege (claro)"],
                   ["system", "Igual ao sistema"],
                 ]}
               />

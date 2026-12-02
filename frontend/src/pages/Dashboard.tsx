@@ -60,8 +60,8 @@ function TechnologyBars({ technologies }: { technologies: Technology[] }) {
             <span className="truncate">{tech.name}</span>
             <span className="shrink-0 text-muted">{formatMinutes(tech.study_minutes)}</span>
           </div>
-          <div className="mt-1 h-1.5 rounded-full bg-raised">
-            <div className="h-full rounded-full bg-chart" style={{ width: `${(tech.study_minutes / max) * 100}%` }} />
+          <div className="blocks mt-1">
+            <span style={{ width: `${(tech.study_minutes / max) * 100}%` }} />
           </div>
         </li>
       ))}

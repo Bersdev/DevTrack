@@ -38,7 +38,7 @@ class UserSettings(Base):
     __tablename__ = "user_settings"
 
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
-    theme: Mapped[str] = mapped_column(String(10), default="dark")
+    theme: Mapped[str] = mapped_column(String(10), default="light")
     default_task_view: Mapped[str] = mapped_column(String(10), default="kanban")
     email_notifications: Mapped[bool] = mapped_column(Boolean, default=True)
 
