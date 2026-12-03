@@ -172,6 +172,14 @@ body {
   .markdown > * + * {
     margin-top: 0.8em;
   }
+  /* Observações num cartão do Plano: mesmo Markdown, no tamanho do cartão. */
+  .pipeline-notes .markdown {
+    font-size: inherit;
+    line-height: 1.5;
+  }
+  .pipeline-notes .markdown > * + * {
+    margin-top: 0.4em;
+  }
   .markdown h1,
   .markdown h2,
   .markdown h3 {

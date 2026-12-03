@@ -4,7 +4,8 @@ import { Badge, Button, Card, DeleteButton, Empty, ErrorNote, Loaded, Modal, Pag
 import { api } from "../lib/api";
 import { formValues, formatDate, formatMinutes } from "../lib/format";
 import { PHASE_STATUS, PIPELINE, PIPELINE_STATUS, options } from "../lib/labels";
-import { PIPELINES, boardByPipeline } from "../lib/plan";
+import { PIPELINES, boardByPipeline, readingOrder } from "../lib/plan";
+import { MarkdownView } from "../components/Markdown";
 import type { HourTarget, HoursWeek, Phase, Pipeline, PipelineItem } from "../lib/types";
 
 export function usePhases() {
@@ -152,17 +153,26 @@ function PipelineForm({ item, pipeline, onDone }: { item?: PipelineItem; pipelin
   );
 }
 
-function PipelineCard({ item, onEdit }: { item: PipelineItem; onEdit: () => void }) {
+function PipelineCard({ item, order, onEdit }: { item: PipelineItem; order?: number; onEdit: () => void }) {
   const change = useAction((values: Record<string, unknown>) => api.patch(`/planning/pipeline/${item.id}`, values));
   const next = item.status === "planned" ? "active" : item.status === "active" ? "done" : null;
   return (
     <li className={`rounded-xl border border-line bg-surface p-3 ${item.status === "active" ? "border-accent" : ""} ${item.status === "done" ? "opacity-70" : ""}`}>
       <div className="flex items-start justify-between gap-2">
-        <p className="min-w-0 font-medium wrap-anywhere">{item.title}</p>
+        <p className="min-w-0 font-medium wrap-anywhere">
+          {order !== undefined && <span className="mr-1.5 font-mono text-xs text-faint">{order}.</span>}
+          {item.title}
+        </p>
         <Badge tone={item.status === "active" ? "accent" : item.status === "done" ? "ok" : "neutral"}>{PIPELINE_STATUS[item.status]}</Badge>
       </div>
       {period(item.start_date, item.end_date) && <p className="text-xs text-muted">{period(item.start_date, item.end_date)}</p>}
       {item.deliverable && <p className="mt-1 text-xs text-muted">Entrega: {item.deliverable}</p>}
+      {item.notes && (
+        // Observações em Markdown: "Combina com", links (abrem em outra aba) e listas.
+        <div className="pipeline-notes mt-1 text-xs text-muted">
+          <MarkdownView source={item.notes} />
+        </div>
+      )}
       <div className="mt-2 flex flex-wrap gap-1.5">
         {next && (
           <Button onClick={() => change.mutate({ status: next })} disabled={change.isPending}>
@@ -187,6 +197,7 @@ function Pipelines() {
       <Loaded query={query}>
         {(items) => {
           const board = boardByPipeline(items);
+          const order = readingOrder(items);
           return (
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
               {PIPELINES.map((pipeline) => (
@@ -196,7 +207,7 @@ function Pipelines() {
                   ) : (
                     <ul className="space-y-2">
                       {board[pipeline].map((item) => (
-                        <PipelineCard key={item.id} item={item} onEdit={() => setEditing({ item, pipeline })} />
+                        <PipelineCard key={item.id} item={item} order={order.get(item.id)} onEdit={() => setEditing({ item, pipeline })} />
                       ))}
                     </ul>
                   )}

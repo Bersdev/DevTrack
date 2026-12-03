@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { boardByPipeline, eventsOn, filterJobs, monthGrid, monthTitle, overdueCount, shiftMonth, sortJobs } from "./plan";
+import { boardByPipeline, eventsOn, filterJobs, monthGrid, monthTitle, overdueCount, readingOrder, shiftMonth, sortJobs } from "./plan";
 import type { CalendarEvent, Job, Overview, PipelineItem } from "./types";
 
 function job(fields: Partial<Job>): Job {
@@ -87,5 +87,20 @@ describe("Início", () => {
       course_weeks: [],
     };
     expect(overdueCount(atrasados)).toBe(3);
+  });
+});
+
+describe("ordem dos livros", () => {
+  it("numera pela posição, contando os concluídos e ignorando outros pipelines", () => {
+    const ordem = readingOrder([
+      item({ id: 10, position: 2 }),
+      item({ id: 11, position: 0, status: "done" }),
+      item({ id: 12, position: 1, status: "active" }),
+      item({ id: 13, position: 5, pipeline: "technology" }),
+    ]);
+    expect(ordem.get(11)).toBe(1);
+    expect(ordem.get(12)).toBe(2);
+    expect(ordem.get(10)).toBe(3);
+    expect(ordem.has(13)).toBe(false);
   });
 });

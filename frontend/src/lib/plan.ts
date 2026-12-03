@@ -73,3 +73,9 @@ export function boardByPipeline(items: PipelineItem[]): Record<Pipeline, Pipelin
 export function overdueCount(overdue: Overview["overdue"]): number {
   return Object.values(overdue).reduce((total, list) => total + list.length, 0);
 }
+
+/** Número de cada livro na ordem de leitura (1, 2, 3...), pela posição, incluindo os já lidos. */
+export function readingOrder(items: PipelineItem[]): Map<number, number> {
+  const books = items.filter((item) => item.pipeline === "book").sort((a, b) => a.position - b.position || a.id - b.id);
+  return new Map(books.map((book, index) => [book.id, index + 1]));
+}
