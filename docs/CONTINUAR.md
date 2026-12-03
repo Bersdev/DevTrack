@@ -28,11 +28,11 @@ Nenhum pendente do meu lado. Conferido em 2026-12-03 à noite:
 
 O banco local precisou de `alembic upgrade head` (a produção aplica sozinha ao iniciar).
 
-## Só o estudante pode fazer
+## Importação em produção
 
-- Backup do Neon antes de importar.
-- Entrar em produção e importar `devtrack-notion-completo.json`, primeiro com "Conferir sem salvar".
-- Comparar o que foi importado com o Notion antes de deixar de usá-lo.
+- 2026-12-03: pacote completo importado na conta do estudante, pelo Chrome dele já logado. Conferência sem gravar antes (tudo novo, nada existia); criou 15 páginas, 8 cursos, 12 semanas, 5 itens de checklist, 9 fases, 30 itens de pipeline, 8 metas de horas, 1 projeto, 10 vagas e 3 metas. Plano, Início, horas e calendário responderam 200.
+- A conta já tinha o curso "CS50x em Português" (playlist da Biblioteca) e o projeto "Projeto 1 — To-do list no terminal"; o pacote criou "CS50x" e "DevTrack" à parte.
+- Falta só o estudante comparar com o Notion antes de deixar de usá-lo, e marcar como ativo o livro que estiver lendo.
 
 ## Cuidados aprendidos
 
