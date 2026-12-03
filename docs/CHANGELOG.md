@@ -1,5 +1,20 @@
 # Alterações
 
+## 2026-12-03 (substituir o Notion, fases 2 e 3: backend do plano)
+
+### Adicionado (só API; as telas vêm na próxima parte)
+
+- **Fases** (`/planning/phases`, R3): número, nome, período, duração calculada das datas, objetivo, entrega, "pronto quando" e status (não iniciada, em andamento, concluída). Reordenar pela posição. Excluir uma fase só solta o que estava ligado a ela.
+- **Pipelines** (`/planning/pipeline`, R2): Tecnologias, Livros, Acadêmica, Estudo livre e Projetos. Só um item ativo por pipeline. Estudo livre recusa entrega e datas. Arquivar e restaurar.
+- **Metas semanais de horas** (`/planning/hour-targets` e `/planning/hours?week_start=`, R11): meta por atividade com período de validade (as duas etapas, até 17/01 e a partir de 18/01), comparada com as sessões da semana. A sessão de estudo ganhou o campo `activity`.
+- **Posts do LinkedIn** (`/posts`, R9) e **vagas** (`/jobs`, R10), com arquivar. O detalhe do projeto lista os posts ligados a ele.
+- **Cursos** ganharam papel (principal, complemento, opcional), custo, idioma, horas, por que assistir e fase (R7). **Projetos** ganharam requisitos e fase (R8).
+- Migração `0008`: só acrescenta tabelas e colunas que aceitam vazio. No SQLite, `phase_id` entra com `ALTER TABLE ADD COLUMN` para não recriar `courses` e `projects` (a recriação apagaria vídeos e semanas em cascata). Conferido num banco 0007 com dados: nenhuma linha perdida.
+
+### Verificação
+
+- Backend: 400 testes (24 novos, inclusive isolamento entre contas e exclusão de conta com tudo ligado a fases).
+
 ## 2026-12-03 (substituir o Notion, fase 1: CS50)
 
 ### Adicionado

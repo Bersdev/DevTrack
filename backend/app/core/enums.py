@@ -34,6 +34,12 @@ class CourseStatus(StrEnum):
     COMPLETED = "completed"
 
 
+class CourseRole(StrEnum):
+    MAIN = "main"
+    COMPLEMENT = "complement"
+    OPTIONAL = "optional"
+
+
 class GoalKind(StrEnum):
     WEEKLY_STUDY_HOURS = "weekly_study_hours"
     TOTAL_STUDY_HOURS = "total_study_hours"

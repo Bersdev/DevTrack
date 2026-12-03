@@ -4,7 +4,7 @@ from sqlalchemy import Boolean, Date, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base, UTCDateTime, utcnow
-from app.core.enums import CourseStatus, enum_column
+from app.core.enums import CourseRole, CourseStatus, enum_column
 from app.modules.catalog.models import Technology
 
 
@@ -25,6 +25,14 @@ class Course(Base):
     description: Mapped[str | None] = mapped_column(Text)
     technology_id: Mapped[int | None] = mapped_column(ForeignKey("technologies.id", ondelete="SET NULL"))
     youtube_playlist_id: Mapped[str | None] = mapped_column(String(64))
+    # Plano de estudos: papel do curso, custo, idioma, carga horária e por que assistir.
+    role: Mapped[CourseRole | None] = mapped_column(enum_column(CourseRole))
+    cost: Mapped[str | None] = mapped_column(String(100))
+    language: Mapped[str | None] = mapped_column(String(100))
+    hours: Mapped[int | None] = mapped_column(Integer)
+    why_watch: Mapped[str | None] = mapped_column(Text)
+    # Sem ON DELETE: planning.service.delete_phase desliga cursos e projetos antes de apagar a fase.
+    phase_id: Mapped[int | None] = mapped_column(ForeignKey("phases.id"))
 
     technology: Mapped[Technology | None] = relationship()
     videos: Mapped[list["Video"]] = relationship(

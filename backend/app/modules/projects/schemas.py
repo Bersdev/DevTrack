@@ -23,6 +23,8 @@ class ProjectCreate(Schema):
     github_url: WebUrl | None = None
     demo_url: WebUrl | None = None
     learnings: LongText | None = None
+    requirements: LongText | None = None
+    phase_id: int | None = None
     technologies: NameList = []
 
 
@@ -43,6 +45,8 @@ class ProjectUpdateRequest(PatchSchema):
     github_url: WebUrl | None = None
     demo_url: WebUrl | None = None
     learnings: LongText | None = None
+    requirements: LongText | None = None
+    phase_id: int | None = None
     technologies: NameList | None = None
 
 
@@ -71,6 +75,8 @@ class ProjectRead(Schema):
     github_url: str | None
     demo_url: str | None
     learnings: str | None
+    requirements: str | None
+    phase_id: int | None
     technologies: NameList
     completed_at: datetime | None
     created_at: datetime
@@ -84,9 +90,17 @@ class JournalSummary(Schema):
     key_learnings: str | None
 
 
+class PostSummary(Schema):
+    id: int
+    title: str
+    status: str
+    planned_date: date | None
+
+
 class ProjectDetail(ProjectRead):
     tasks: list[TaskRead]
     updates: list[ProjectUpdateRead]
     journal_entries: list[JournalSummary]
+    posts: list[PostSummary]
     tasks_total: int
     tasks_done: int

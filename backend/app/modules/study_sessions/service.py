@@ -36,6 +36,7 @@ def create(db: Session, user: User, data: schemas.StudySessionCreate) -> StudySe
         study_date=data.study_date,
         duration_minutes=data.duration_minutes,
         notes=data.notes,
+        activity=data.activity,
         technology_id=_technology_id(db, user.id, data.technology),
     )
     db.add(session)

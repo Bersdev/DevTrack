@@ -1,4 +1,5 @@
 from sqlalchemy import select
+from sqlalchemy import update as sql_update
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.database import utcnow
@@ -24,6 +25,10 @@ STATUS_LABELS = {
 
 
 def _apply(db: Session, project: Project, changes: dict) -> None:
+    if changes.get("phase_id") is not None:
+        from app.modules.planning.models import Phase  # importação local: evita ciclo entre módulos
+
+        get_owned(db, Phase, changes["phase_id"], project.user_id)
     if "technologies" in changes:
         project.technologies = get_or_create_many(db, Technology, project.user_id, changes.pop("technologies"))
     for field, value in changes.items():
@@ -88,6 +93,10 @@ def add_note(db: Session, user: User, project_id: int, content: str) -> ProjectU
 def delete_project(db: Session, user: User, project_id: int) -> None:
     project = get_owned(db, Project, project_id, user.id)
     revoke_xp(db, user.id, rules.PROJECT_COMPLETED, project.id)
+    from app.modules.career.models import Post  # importação local: evita ciclo entre módulos
+
+    # Posts do projeto continuam existindo, só sem o projeto (SQLite nos testes não aplica o SET NULL).
+    db.execute(sql_update(Post).where(Post.user_id == user.id, Post.project_id == project.id).values(project_id=None))
     db.delete(project)
     db.commit()
 
@@ -99,6 +108,13 @@ def list_projects(db: Session, user_id: int, status: ProjectStatus | None = None
     return list(db.scalars(query.order_by(Project.updated_at.desc(), Project.id.desc())))
 
 
+def _posts(db: Session, user: User, project_id: int) -> list:
+    from app.modules.career.models import Post  # importação local: evita ciclo entre módulos
+
+    query = select(Post).where(Post.user_id == user.id, Post.project_id == project_id, Post.archived_at.is_(None))
+    return list(db.scalars(query.order_by(Post.planned_date, Post.id)))
+
+
 def detail(db: Session, user: User, project_id: int) -> dict:
     project = get_owned(db, Project, project_id, user.id)
     tasks = mark_overdue(project.tasks, local_today(user.timezone))
@@ -108,6 +124,7 @@ def detail(db: Session, user: User, project_id: int) -> dict:
         "tasks": tasks,
         "updates": project.updates,
         "journal_entries": project.journal_entries,
+        "posts": _posts(db, user, project.id),
         "tasks_total": len(tasks),
         "tasks_done": sum(1 for task in tasks if task.status == TaskStatus.DONE),
     }

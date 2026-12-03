@@ -34,6 +34,10 @@ def _sync_course_completion(db: Session, course: Course) -> None:
 
 
 def _apply_course(db: Session, course: Course, changes: dict) -> None:
+    if changes.get("phase_id") is not None:
+        from app.modules.planning.models import Phase  # importação local: evita ciclo entre módulos
+
+        get_owned(db, Phase, changes["phase_id"], course.user_id)
     if "technology" in changes:
         name = changes.pop("technology")
         course.technology = get_or_create(db, Technology, course.user_id, name) if name else None

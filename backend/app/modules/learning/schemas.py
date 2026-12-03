@@ -3,10 +3,14 @@ from typing import Annotated, ClassVar, Literal
 
 from pydantic import Field
 
-from app.core.enums import CourseStatus
+from app.core.enums import CourseRole, CourseStatus
 from app.core.schemas import LongText, PatchSchema, Schema, ShortText, Title, WebUrl
 
 TechnologyName = Annotated[str, Field(min_length=1, max_length=60)]
+
+
+# Carga horária estimada do curso, em horas inteiras.
+CourseHours = Annotated[int, Field(ge=0, le=5000)]
 
 
 class CourseCreate(Schema):
@@ -18,6 +22,12 @@ class CourseCreate(Schema):
     target_date: date | None = None
     technology: TechnologyName | None = None
     description: LongText | None = None
+    role: CourseRole | None = None
+    cost: ShortText | None = None
+    language: ShortText | None = None
+    hours: CourseHours | None = None
+    why_watch: LongText | None = None
+    phase_id: int | None = None
 
 
 class CourseUpdate(PatchSchema):
@@ -31,6 +41,12 @@ class CourseUpdate(PatchSchema):
     target_date: date | None = None
     technology: TechnologyName | None = None
     description: LongText | None = None
+    role: CourseRole | None = None
+    cost: ShortText | None = None
+    language: ShortText | None = None
+    hours: CourseHours | None = None
+    why_watch: LongText | None = None
+    phase_id: int | None = None
 
 
 class CourseRead(Schema):
@@ -44,6 +60,12 @@ class CourseRead(Schema):
     completed_at: datetime | None
     technology: str | None = Field(validation_alias="technology_name")
     description: str | None
+    role: CourseRole | None
+    cost: str | None
+    language: str | None
+    hours: int | None
+    why_watch: str | None
+    phase_id: int | None
     total_videos: int
     completed_videos: int
     total_minutes: int

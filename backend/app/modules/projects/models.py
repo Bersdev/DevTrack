@@ -32,6 +32,9 @@ class Project(Base):
     github_url: Mapped[str | None] = mapped_column(String(500))
     demo_url: Mapped[str | None] = mapped_column(String(500))
     learnings: Mapped[str | None] = mapped_column(Text)
+    requirements: Mapped[str | None] = mapped_column(Text)
+    # Sem ON DELETE: planning.service.delete_phase desliga cursos e projetos antes de apagar a fase.
+    phase_id: Mapped[int | None] = mapped_column(ForeignKey("phases.id"))
     completed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)

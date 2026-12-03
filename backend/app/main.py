@@ -9,6 +9,7 @@ from app.core.errors import register_error_handlers
 from app.modules.analytics.router import router as analytics_router
 from app.modules.auth.dependencies import write_budget
 from app.modules.auth.router import router as auth_router
+from app.modules.career.router import router as career_router
 from app.modules.catalog.router import router as catalog_router
 from app.modules.gamification.router import router as gamification_router
 from app.modules.goals.router import router as goals_router
@@ -17,6 +18,7 @@ from app.modules.journal.router import router as journal_router
 from app.modules.learning.router import router as learning_router
 from app.modules.maps.router import router as maps_router
 from app.modules.notes.router import router as notes_router
+from app.modules.planning.router import router as planning_router
 from app.modules.projects.router import router as projects_router
 from app.modules.schedule.router import router as schedule_router
 from app.modules.study_sessions.router import router as study_sessions_router
@@ -67,6 +69,8 @@ for module_router in (
     schedule_router,
     maps_router,
     notes_router,
+    planning_router,
+    career_router,
     learning_router,
     goals_router,
     gamification_router,

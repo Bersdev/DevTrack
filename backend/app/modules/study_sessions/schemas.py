@@ -6,12 +6,14 @@ from pydantic import Field
 from app.core.schemas import LongText, Minutes, PatchSchema, Schema
 
 TechnologyName = Annotated[str, Field(min_length=1, max_length=60)]
+Activity = Annotated[str, Field(min_length=1, max_length=60)]
 
 
 class StudySessionCreate(Schema):
     study_date: date
     duration_minutes: Minutes
     technology: TechnologyName | None = None
+    activity: Activity | None = None
     notes: LongText | None = None
 
 
@@ -21,6 +23,7 @@ class StudySessionUpdate(PatchSchema):
     study_date: date | None = None
     duration_minutes: Minutes | None = None
     technology: TechnologyName | None = None
+    activity: Activity | None = None
     notes: LongText | None = None
 
 
@@ -29,6 +32,7 @@ class StudySessionRead(Schema):
     study_date: date
     duration_minutes: int
     technology: str | None = Field(validation_alias="technology_name")
+    activity: str | None
     notes: str | None
     journal_entry_id: int | None
     created_at: datetime
