@@ -43,6 +43,21 @@ A especificação exige estes dados, mas eles não estavam na lista de entidades
 | `user_sessions` | Sessões de login, que podem ser encerradas no servidor |
 | `learning_path_stages` | Etapas entre a trilha e os conteúdos |
 
+## Tabelas do plano (substituto do Notion, migrações 0007 e 0008)
+
+| Tabela | Conteúdo | Ligações |
+|---|---|---|
+| `notes` | Páginas do Caderno, em Markdown | `user`, página mãe |
+| `checklist_items` | Itens de checklist da semana ou de uma página | `user` (escopo em texto) |
+| `course_weeks` | Semanas de um curso, com aula, problem set e revisão | `user`, `course`, página |
+| `phases` | Fases do plano; a duração é calculada das datas | `user` |
+| `pipeline_items` | Itens dos cinco pipelines; um ativo por pipeline (regra no serviço) | `user`, `phase` |
+| `hour_targets` | Meta semanal de minutos por atividade, com período de validade | `user` |
+| `posts` | Posts do LinkedIn | `user`, `project`, `phase` |
+| `jobs` | Vagas e candidaturas | `user` |
+
+`courses` ganhou `role`, `cost`, `language`, `hours`, `why_watch` e `phase_id`; `projects`, `requirements` e `phase_id`; `study_sessions`, `activity`. Tudo o que vem do Notion guarda `source_key` (onde a tabela tem essa coluna) para a reimportação não duplicar.
+
 ## Decisão em aberto
 
 **Tempo em dobro:** o Diário tem "tempo dedicado" e as sessões de estudo também têm duração. Se o Dashboard somar os dois, os totais ficam errados. A decisão será tomada na Etapa 2, depois da resposta do estudante à pergunta final de `exercicios/diagnostico.py`.

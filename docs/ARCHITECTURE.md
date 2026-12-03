@@ -50,7 +50,17 @@ O contrato que o backend precisa cumprir está em `frontend/src/lib/types.ts` (f
 
 ## Backend
 
-O backend completo está em `backend/`, com 131 testes. Localmente usa SQLite em `%LOCALAPPDATA%\DevTrack`; em produção usa o PostgreSQL da Neon (`DATABASE_URL`). A publicação está descrita em `DEPLOY.md`.
+O backend completo está em `backend/`, com 419 testes. Localmente usa SQLite em `%LOCALAPPDATA%\DevTrack`; em produção usa o PostgreSQL da Neon (`DATABASE_URL`). A publicação está descrita em `DEPLOY.md`.
+
+### Módulos do plano (substituto do Notion)
+
+- `notes`: Caderno (páginas em Markdown) e checklists (`week:AAAA-MM-DD` ou `note:<id>`).
+- `planning`: fases, pipelines e metas de horas. `overview.py` monta o resumo do Início (`GET /planning/overview`) e o calendário (`GET /planning/calendar`) só lendo os outros módulos.
+- `career`: posts do LinkedIn e vagas.
+- `export`: `GET /export` percorre as tabelas registradas no SQLAlchemy e devolve as que têm dono (`user_id`, ou ligação a uma tabela com dono), sem senha, sessões, tokens e limites. Uma tabela nova entra na exportação sem mudar o módulo.
+- `imports/notion.py`: importa o pacote JSON do Notion. Registros com chave levam `source_key = "notion:<chave>"`; cursos, projetos e metas são reconhecidos pelo nome. Nunca sobrescreve.
+
+No frontend, as telas Plano, Calendário, Posts e Vagas ficam em "Mais"; as funções puras delas estão em `lib/plan.ts`.
 
 ## Decisões
 
