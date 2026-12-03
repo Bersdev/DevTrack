@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Check, ChevronLeft, ChevronRight, Plus, Sparkles, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
+import { Checklist } from "../components/Checklist";
 import { Button, Empty, ErrorNote, Loaded, Modal, PageHeader, SelectField, TextField, useAction } from "../components/ui";
 import { api, queryString } from "../lib/api";
 import { formatMinutes, formatShortDate, today } from "../lib/format";
@@ -351,6 +352,9 @@ export function SchedulePage() {
           {notice}
         </p>
       )}
+      <div className="mb-6 max-w-2xl">
+        <Checklist key={start} scope={`week:${start}`} title={start === mondayOf(now) ? "Checklist desta semana" : "Checklist da semana"} />
+      </div>
       {generating && (
         <Modal title="Montar cronograma automaticamente" onClose={() => setGenerating(false)}>
           <GenerateForm

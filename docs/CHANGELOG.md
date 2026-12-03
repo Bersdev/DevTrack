@@ -1,5 +1,23 @@
 # Alterações
 
+## 2026-12-03 (substituir o Notion, fase 1: CS50)
+
+### Adicionado
+
+- **Caderno** (`/caderno`, tecla na barra; Desempenho foi para "Mais"): páginas em Markdown (títulos, listas, tabelas, código) desenhadas com `react-markdown` + `remark-gfm`, sem executar HTML. Subpáginas, ícone, mover, reordenar, arquivar e excluir (as subpáginas sobem um nível). Tarefas `- [ ]` marcáveis com um clique, identificadas pela linha do texto. Links `[[Título]]` entre páginas; link para página inexistente a cria. Busca sem acentos no título e no texto, também na busca global.
+- **Semanas do curso** (na página do curso): data de estudo, status e três marcas (aula, problem set, revisão), reordenar e criar a página da semana no Caderno.
+- **Checklist da semana** no Cronograma (escopo `week:AAAA-MM-DD`, sempre uma segunda-feira); a API também aceita checklists de página (`note:<id>`).
+- **Importar do Notion** (`/importar/notion`, link em Configurações): mostra o conteúdo do arquivo, confere sem gravar (`dry_run`) e só então importa. Cada item leva `source_key = "notion:<chave>"`: reimportar pula o que existe e não sobrescreve edições.
+- Migração `0007`: só cria as tabelas `notes`, `checklist_items` e `course_weeks`.
+
+### Corrigido
+
+- Barra de navegação transbordava 15 px em telas de 375 px.
+
+### Verificação
+
+- Backend: 374 testes. Frontend: 107 testes e build. Fluxos conferidos no navegador local, inclusive em 375 px.
+
 ## 2026-12-02 (redesenho visual: teclado vintage)
 
 ### Alterado

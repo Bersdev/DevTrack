@@ -13,6 +13,7 @@ import {
   Map as MapIcon,
   Moon,
   NotebookPen,
+  NotebookText,
   Settings as SettingsIcon,
   Sun,
   Target,
@@ -36,14 +37,15 @@ type NavEntry = [string, string, ComponentType<{ size?: number }>];
 const MAIN: NavEntry[] = [
   ["/", "Início", House],
   ["/aulas", "Aulas", GraduationCap],
+  ["/caderno", "Caderno", NotebookText],
   ["/cronograma", "Cronograma", CalendarDays],
   ["/roadmaps", "Roadmaps", MapIcon],
   ["/projetos", "Projetos", FolderKanban],
   ["/tarefas", "Tarefas", ListChecks],
-  ["/desempenho", "Desempenho", BarChart3],
 ];
 
 const MORE: NavEntry[] = [
+  ["/desempenho", "Desempenho", BarChart3],
   ["/metas", "Metas e evolução", Target],
   ["/estudos", "Estudos", BookOpen],
   ["/diario", "Diário", NotebookPen],
@@ -292,7 +294,7 @@ export function Layout() {
           </main>
           {/* O teclado de navegação: fixo na base da tela, com uma tecla por área do app. */}
           <nav aria-label="Principal" className="pointer-events-none fixed inset-x-0 bottom-3 z-30 flex justify-center px-2">
-            <div className="card pointer-events-auto flex max-w-full items-center gap-1.5 rounded-[20px] bg-surface p-2 pb-[11px]">
+            <div className="card pointer-events-auto flex max-w-full items-center gap-1 rounded-[20px] bg-surface p-1.5 pb-[11px] sm:gap-1.5 sm:p-2 sm:pb-[11px]">
               {MAIN.map(([to, label, icon], index) => (
                 <NavKey key={to} to={to} label={label} icon={icon} shortcut={index + 1} />
               ))}

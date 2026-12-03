@@ -19,7 +19,8 @@ from app.modules.gamification.service import evaluate_achievements, revoke_xp, s
 from app.modules.learning import schemas
 from app.modules.learning.csv_import import ParsedStage, parse_roadmap_csv
 from app.modules.study_sessions.models import StudySession
-from app.modules.learning.models import Course, LearningPath, LearningPathItem, LearningPathStage, Video
+from app.modules.learning.models import Course, CourseWeek, LearningPath, LearningPathItem, LearningPathStage, Video
+from app.modules.notes.models import Note
 
 
 def _sync_course_completion(db: Session, course: Course) -> None:
@@ -454,4 +455,45 @@ def delete_item(db: Session, user: User, item_id: int) -> None:
     item = get_owned(db, LearningPathItem, item_id, user.id)
     revoke_xp(db, user.id, rules.ITEM_COMPLETED, item.id)
     db.delete(item)
+    db.commit()
+
+
+# ---------- Semanas de um curso ----------
+
+
+def list_weeks(db: Session, user: User, course_id: int) -> list[CourseWeek]:
+    get_owned(db, Course, course_id, user.id)
+    query = select(CourseWeek).where(CourseWeek.user_id == user.id, CourseWeek.course_id == course_id)
+    return list(db.scalars(query.order_by(CourseWeek.position, CourseWeek.id)))
+
+
+def create_week(db: Session, user: User, course_id: int, data: schemas.WeekCreate) -> CourseWeek:
+    get_owned(db, Course, course_id, user.id)
+    if data.note_id is not None:
+        get_owned(db, Note, data.note_id, user.id)
+    position = db.scalar(
+        select(func.coalesce(func.max(CourseWeek.position) + 1, 0)).where(CourseWeek.user_id == user.id, CourseWeek.course_id == course_id)
+    )
+    week = CourseWeek(user_id=user.id, course_id=course_id, position=position, **data.model_dump())
+    db.add(week)
+    db.commit()
+    return week
+
+
+def update_week(db: Session, user: User, week_id: int, data: schemas.WeekUpdate) -> CourseWeek:
+    week = get_owned(db, CourseWeek, week_id, user.id)
+    changes = data.changes()
+    if changes.get("note_id") is not None:
+        get_owned(db, Note, changes["note_id"], user.id)
+    for field, value in changes.items():
+        setattr(week, field, value)
+    # Marcar algo numa semana não iniciada a coloca em andamento. Concluir é sempre decisão da pessoa.
+    if week.status == "pending" and "status" not in changes and (week.lecture_done or week.pset_done or week.reviewed):
+        week.status = "in_progress"
+    db.commit()
+    return week
+
+
+def delete_week(db: Session, user: User, week_id: int) -> None:
+    db.delete(get_owned(db, CourseWeek, week_id, user.id))
     db.commit()

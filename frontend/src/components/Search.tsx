@@ -2,8 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
-import { api } from "../lib/api";
-import type { Course, Goal, LearningPath, Project, Task } from "../lib/types";
+import { api, queryString } from "../lib/api";
+import type { Course, Goal, LearningPath, NoteSummary, Project, Task } from "../lib/types";
 
 interface Result {
   key: string;
@@ -20,13 +20,15 @@ export function normalize(text: string): string {
 
 export function searchResults(
   term: string,
-  data: { projects?: Project[]; paths?: LearningPath[]; courses?: Course[]; tasks?: Task[]; goals?: Goal[] },
+  data: { notes?: NoteSummary[]; projects?: Project[]; paths?: LearningPath[]; courses?: Course[]; tasks?: Task[]; goals?: Goal[] },
   limit = 8,
 ): Result[] {
   const needle = normalize(term.trim());
   if (!needle) return [];
   const matches = (...texts: (string | null | undefined)[]) => texts.some((text) => text && normalize(text).includes(needle));
   const all: Result[] = [
+    // As páginas já vêm filtradas pela API, que procura também no texto e devolve o trecho.
+    ...(data.notes ?? []).map((note) => ({ key: `n${note.id}`, kind: "Página", title: note.title, detail: note.snippet, to: `/caderno/${note.id}` })),
     ...(data.paths ?? [])
       .filter((path) => matches(path.title, path.technology, path.description))
       .map((path) => ({ key: `r${path.id}`, kind: "Roadmap", title: path.title, detail: path.technology, to: `/roadmaps/listas?trilha=${path.id}` })),
@@ -46,7 +48,7 @@ export function searchResults(
   return all.slice(0, limit);
 }
 
-/** Busca nos dados da própria pessoa: roadmaps, projetos, cursos, tarefas e metas. */
+/** Busca nos dados da própria pessoa: Caderno, roadmaps, projetos, cursos, tarefas e metas. */
 export function GlobalSearch() {
   const [term, setTerm] = useState("");
   const [open, setOpen] = useState(false);
@@ -61,9 +63,16 @@ export function GlobalSearch() {
   const courses = useQuery({ queryKey: ["courses"], queryFn: () => api.get<Course[]>("/courses"), enabled });
   const tasks = useQuery({ queryKey: ["tasks", "all"], queryFn: () => api.get<Task[]>("/tasks?view=all"), enabled });
   const goals = useQuery({ queryKey: ["goals"], queryFn: () => api.get<Goal[]>("/goals"), enabled });
+  const needle = term.trim();
+  const notes = useQuery({
+    queryKey: ["notes", "search", needle],
+    queryFn: () => api.get<NoteSummary[]>(`/notes${queryString({ q: needle })}`),
+    enabled: needle.length > 0,
+    placeholderData: (previous) => previous,
+  });
   const results = useMemo(
-    () => searchResults(term, { projects: projects.data, paths: paths.data, courses: courses.data, tasks: tasks.data, goals: goals.data }),
-    [term, projects.data, paths.data, courses.data, tasks.data, goals.data],
+    () => searchResults(term, { notes: notes.data, projects: projects.data, paths: paths.data, courses: courses.data, tasks: tasks.data, goals: goals.data }),
+    [term, notes.data, projects.data, paths.data, courses.data, tasks.data, goals.data],
   );
 
   useEffect(() => {
@@ -104,7 +113,7 @@ export function GlobalSearch() {
         role="combobox"
         aria-expanded={showList}
         aria-controls={listId}
-        aria-label="Buscar roadmaps, projetos, cursos, tarefas e metas"
+        aria-label="Buscar no Caderno, roadmaps, projetos, cursos, tarefas e metas"
         placeholder="Buscar ( / )"
         value={term}
         onFocus={() => setOpen(true)}

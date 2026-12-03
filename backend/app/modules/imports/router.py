@@ -2,7 +2,7 @@ from fastapi import APIRouter, status
 
 from app.core.database import Db
 from app.modules.auth.dependencies import CurrentUser
-from app.modules.imports import schemas, service
+from app.modules.imports import notion, schemas, service
 
 router = APIRouter(prefix="/imports", tags=["Importação com IA"])
 
@@ -21,3 +21,8 @@ def analyze(data: schemas.AnalyzeRequest, db: Db, user: CurrentUser):
 @router.post("/apply", response_model=schemas.ApplyResult, status_code=status.HTTP_201_CREATED)
 def apply(data: schemas.ApplyRequest, db: Db, user: CurrentUser):
     return service.apply(db, user, data.plan)
+
+
+@router.post("/notion", response_model=notion.NotionResult)
+def import_notion(data: notion.NotionPackage, db: Db, user: CurrentUser):
+    return notion.import_package(db, user, data)

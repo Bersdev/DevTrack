@@ -136,3 +136,23 @@ def update_item(item_id: int, data: schemas.ItemUpdate, db: Db, user: CurrentUse
 @router.delete("/learning-items/{item_id}", status_code=NO_CONTENT)
 def delete_item(item_id: int, db: Db, user: CurrentUser):
     service.delete_item(db, user, item_id)
+
+
+@router.get("/courses/{course_id}/weeks", response_model=list[schemas.WeekRead])
+def list_weeks(course_id: int, db: Db, user: CurrentUser):
+    return service.list_weeks(db, user, course_id)
+
+
+@router.post("/courses/{course_id}/weeks", response_model=schemas.WeekRead, status_code=CREATED)
+def create_week(course_id: int, data: schemas.WeekCreate, db: Db, user: CurrentUser):
+    return service.create_week(db, user, course_id, data)
+
+
+@router.patch("/weeks/{week_id}", response_model=schemas.WeekRead)
+def update_week(week_id: int, data: schemas.WeekUpdate, db: Db, user: CurrentUser):
+    return service.update_week(db, user, week_id, data)
+
+
+@router.delete("/weeks/{week_id}", status_code=NO_CONTENT)
+def delete_week(week_id: int, db: Db, user: CurrentUser):
+    service.delete_week(db, user, week_id)

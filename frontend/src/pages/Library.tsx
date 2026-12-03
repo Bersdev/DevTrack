@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, Check, CirclePlay, Download, Plus, Search } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
+import { CourseWeeks } from "../components/CourseWeeks";
 import { Badge, Button, Card, DeleteButton, Empty, ErrorNote, Loaded, Modal, PageHeader, Progress, TextArea, TextField, useAction } from "../components/ui";
 import { api } from "../lib/api";
 import { formValues, formatMinutes } from "../lib/format";
@@ -291,6 +292,7 @@ export function CoursePage() {
               <Progress value={course.progress_percent} label={`Progresso de ${course.title}`} />
             </div>
             <div className="space-y-5">
+              <CourseWeeks courseId={course.id} />
               <Card title="Vídeos">
                 {videos.length === 0 ? (
                   <Empty>Nenhum vídeo ainda. Cole o link de um vídeo do YouTube abaixo.</Empty>

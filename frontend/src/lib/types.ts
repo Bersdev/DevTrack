@@ -380,3 +380,55 @@ export interface RoadmapMapDetail extends RoadmapMapSummary {
   graph: import("./maps").MapGraph;
   nodes_state: { id: string; status: import("./maps").NodeStatus; notes: string | null }[];
 }
+
+export interface NoteSummary {
+  id: number;
+  title: string;
+  icon: string | null;
+  parent_id: number | null;
+  position: number;
+  archived: boolean;
+  updated_at: string;
+  snippet: string | null;
+}
+
+export interface Note extends NoteSummary {
+  body: string;
+  created_at: string;
+}
+
+export interface ChecklistItem {
+  id: number;
+  scope: string;
+  text: string;
+  done: boolean;
+  position: number;
+}
+
+export type WeekStatus = "pending" | "in_progress" | "done";
+
+export interface CourseWeek {
+  id: number;
+  course_id: number;
+  label: string;
+  position: number;
+  study_date: string | null;
+  status: WeekStatus;
+  lecture_done: boolean;
+  pset_done: boolean;
+  reviewed: boolean;
+  note_id: number | null;
+}
+
+export interface ImportCounts {
+  notes: number;
+  courses: number;
+  weeks: number;
+  checklist: number;
+}
+
+export interface NotionImportResult {
+  dry_run: boolean;
+  created: ImportCounts;
+  skipped: ImportCounts;
+}

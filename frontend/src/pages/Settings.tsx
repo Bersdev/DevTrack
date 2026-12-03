@@ -99,6 +99,15 @@ export function SettingsPage() {
                 .
               </p>
             </Group>
+            <Group title="Importar do Notion">
+              <p className="text-muted">
+                Traga páginas, semanas de curso e checklists de um arquivo exportado.{" "}
+                <Link to="/importar/notion" className="text-accent-ink underline">
+                  Conferir e importar
+                </Link>
+                .
+              </p>
+            </Group>
             <Group title="Aparência">
               <SelectField
                 label="Tema"

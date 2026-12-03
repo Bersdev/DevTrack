@@ -9,6 +9,8 @@ import { GoalsPage } from "./pages/Goals";
 import { JournalPage } from "./pages/Journal";
 import { CoursePage, LibraryPage, VideoPage } from "./pages/Library";
 import { MapViewPage, MapsPage } from "./pages/Maps";
+import { NotebookPage } from "./pages/Notebook";
+import { NotionImportPage } from "./pages/NotionImport";
 import { PerformancePage } from "./pages/Performance";
 import { SchedulePage } from "./pages/Schedule";
 import { ProfilePage } from "./pages/Profile";
@@ -71,6 +73,9 @@ export function App() {
           <Route path="/aulas/curso/:id" element={<CoursePage />} />
           <Route path="/aulas/curso/:courseId/video/:videoId" element={<VideoPage />} />
           <Route path="/estudos" element={<StudiesPage />} />
+          <Route path="/caderno" element={<NotebookPage />} />
+          <Route path="/caderno/:id" element={<NotebookPage />} />
+          <Route path="/importar/notion" element={<NotionImportPage />} />
           <Route path="/roadmaps" element={<MapsPage />} />
           <Route path="/roadmaps/mapa/:id" element={<MapViewPage />} />
           <Route path="/roadmaps/listas" element={<RoadmapsPage />} />

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { normalize, searchResults } from "../../components/Search";
+import type { NoteSummary } from "../../lib/types";
 import type { Goal, LearningPath, Project, Task } from "../../lib/types";
 import { sortGoals } from "./GoalsCard";
 import { sortProjects } from "./ProjectsCard";
@@ -40,5 +41,12 @@ describe("busca", () => {
       ["Projeto", "/projetos/7"],
     ]);
     expect(searchResults("   ", {})).toEqual([]);
+  });
+
+  it("mostra as páginas do Caderno que a API achou no título ou no texto, com o trecho encontrado", () => {
+    const resultados = searchResults("ponteiro", {
+      notes: [{ id: 4, title: "Week 4", snippet: "…um ponteiro guarda um endereço…" } as NoteSummary],
+    });
+    expect(resultados).toEqual([{ key: "n4", kind: "Página", title: "Week 4", detail: "…um ponteiro guarda um endereço…", to: "/caderno/4" }]);
   });
 });

@@ -163,6 +163,111 @@ body {
     font-size: 1.02rem;
     line-height: 1.7;
   }
+  /* Página do Caderno: Markdown desenhado com os tokens do tema. */
+  .markdown {
+    overflow-wrap: anywhere;
+    font-size: 1.02rem;
+    line-height: 1.7;
+  }
+  .markdown > * + * {
+    margin-top: 0.8em;
+  }
+  .markdown h1,
+  .markdown h2,
+  .markdown h3 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    line-height: 1.1;
+    margin-top: 1.3em;
+  }
+  .markdown h1 {
+    font-size: 2.1rem;
+  }
+  .markdown h2 {
+    font-size: 1.7rem;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 0.2em;
+  }
+  .markdown h3 {
+    font-size: 1.35rem;
+  }
+  .markdown ul {
+    list-style: disc;
+    padding-left: 1.4em;
+  }
+  .markdown ol {
+    list-style: decimal;
+    padding-left: 1.4em;
+  }
+  .markdown li + li {
+    margin-top: 0.2em;
+  }
+  .markdown li.task-list-item {
+    list-style: none;
+    margin-left: -1.4em;
+  }
+  .markdown li.task-list-item input {
+    margin-right: 0.5em;
+    accent-color: var(--accent);
+    width: 1rem;
+    height: 1rem;
+    vertical-align: -0.15em;
+    cursor: pointer;
+  }
+  /* O item reconhecido desenha a própria caixa clicável; a do remark-gfm some. */
+  .markdown li.task-live .task-fallback {
+    display: none;
+  }
+  .markdown a {
+    color: var(--accent-ink);
+    text-decoration: underline;
+  }
+  .markdown code {
+    font-family: var(--font-mono);
+    /* Sem ligaduras: "!=" e "<=" aparecem como se digitam, não como ≠ e ≤. */
+    font-variant-ligatures: none;
+    font-size: 0.88em;
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 0.05em 0.35em;
+  }
+  .markdown pre {
+    overflow-x: auto;
+    background: var(--raised);
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    padding: 0.9em 1em;
+    line-height: 1.5;
+  }
+  .markdown pre code {
+    border: 0;
+    background: none;
+    padding: 0;
+  }
+  .markdown blockquote {
+    border-left: 3px solid var(--accent);
+    padding-left: 1em;
+    color: var(--muted);
+  }
+  .markdown table {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 0.92em;
+  }
+  .markdown th,
+  .markdown td {
+    border: 1px solid var(--line-strong);
+    padding: 0.35em 0.7em;
+    text-align: left;
+  }
+  .markdown th {
+    background: var(--raised);
+  }
+  .markdown hr {
+    border-color: var(--line-strong);
+  }
   .num {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;

@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from typing import Annotated, ClassVar
+from typing import Annotated, ClassVar, Literal
 
 from pydantic import Field
 
@@ -220,3 +220,43 @@ class PathRead(Schema):
 
 class PathDetail(PathRead):
     stages: list[StageRead]
+
+
+# ---------- Semanas de um curso (CS50) ----------
+
+WeekStatus = Literal["pending", "in_progress", "done"]
+
+
+class WeekCreate(Schema):
+    label: Title
+    study_date: date | None = None
+    status: WeekStatus = "pending"
+    note_id: int | None = None
+
+
+class WeekUpdate(PatchSchema):
+    non_nullable: ClassVar[frozenset[str]] = frozenset(
+        {"label", "status", "position", "lecture_done", "pset_done", "reviewed"}
+    )
+
+    label: Title | None = None
+    study_date: date | None = None
+    status: WeekStatus | None = None
+    position: Annotated[int, Field(ge=0, le=10_000)] | None = None
+    lecture_done: bool | None = None
+    pset_done: bool | None = None
+    reviewed: bool | None = None
+    note_id: int | None = None
+
+
+class WeekRead(Schema):
+    id: int
+    course_id: int
+    label: str
+    position: int
+    study_date: date | None
+    status: WeekStatus
+    lecture_done: bool
+    pset_done: bool
+    reviewed: bool
+    note_id: int | None
