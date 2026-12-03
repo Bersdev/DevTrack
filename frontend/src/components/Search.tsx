@@ -3,7 +3,8 @@ import { Search } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { api, queryString } from "../lib/api";
-import type { Course, Goal, LearningPath, NoteSummary, Project, Task } from "../lib/types";
+import { PIPELINE } from "../lib/labels";
+import type { Course, Goal, Job, LearningPath, NoteSummary, Phase, PipelineItem, Post, Project, Task } from "../lib/types";
 
 interface Result {
   key: string;
@@ -20,7 +21,18 @@ export function normalize(text: string): string {
 
 export function searchResults(
   term: string,
-  data: { notes?: NoteSummary[]; projects?: Project[]; paths?: LearningPath[]; courses?: Course[]; tasks?: Task[]; goals?: Goal[] },
+  data: {
+    notes?: NoteSummary[];
+    projects?: Project[];
+    paths?: LearningPath[];
+    courses?: Course[];
+    tasks?: Task[];
+    goals?: Goal[];
+    phases?: Phase[];
+    pipeline?: PipelineItem[];
+    posts?: Post[];
+    jobs?: Job[];
+  },
   limit = 8,
 ): Result[] {
   const needle = normalize(term.trim());
@@ -44,11 +56,23 @@ export function searchResults(
     ...(data.goals ?? [])
       .filter((goal) => matches(goal.title, goal.description))
       .map((goal) => ({ key: `g${goal.id}`, kind: "Meta", title: goal.title, detail: null, to: "/metas" })),
+    ...(data.phases ?? [])
+      .filter((phase) => matches(phase.name, phase.number, phase.objective))
+      .map((phase) => ({ key: `f${phase.id}`, kind: "Fase", title: `${phase.number} · ${phase.name}`, detail: null, to: "/plano" })),
+    ...(data.pipeline ?? [])
+      .filter((item) => matches(item.title, item.notes))
+      .map((item) => ({ key: `i${item.id}`, kind: "Pipeline", title: item.title, detail: PIPELINE[item.pipeline], to: "/plano" })),
+    ...(data.posts ?? [])
+      .filter((post) => matches(post.title, post.body))
+      .map((post) => ({ key: `s${post.id}`, kind: "Post", title: post.title, detail: null, to: "/posts" })),
+    ...(data.jobs ?? [])
+      .filter((job) => matches(job.company, job.role, job.notes))
+      .map((job) => ({ key: `v${job.id}`, kind: "Vaga", title: `${job.company} · ${job.role}`, detail: null, to: "/vagas" })),
   ];
   return all.slice(0, limit);
 }
 
-/** Busca nos dados da própria pessoa: Caderno, roadmaps, projetos, cursos, tarefas e metas. */
+/** Busca nos dados da própria pessoa: Caderno, roadmaps, projetos, cursos, tarefas, metas, fases, pipelines, posts e vagas. */
 export function GlobalSearch() {
   const [term, setTerm] = useState("");
   const [open, setOpen] = useState(false);
@@ -63,6 +87,10 @@ export function GlobalSearch() {
   const courses = useQuery({ queryKey: ["courses"], queryFn: () => api.get<Course[]>("/courses"), enabled });
   const tasks = useQuery({ queryKey: ["tasks", "all"], queryFn: () => api.get<Task[]>("/tasks?view=all"), enabled });
   const goals = useQuery({ queryKey: ["goals"], queryFn: () => api.get<Goal[]>("/goals"), enabled });
+  const phases = useQuery({ queryKey: ["phases"], queryFn: () => api.get<Phase[]>("/planning/phases"), enabled });
+  const pipeline = useQuery({ queryKey: ["pipeline"], queryFn: () => api.get<PipelineItem[]>("/planning/pipeline"), enabled });
+  const posts = useQuery({ queryKey: ["posts"], queryFn: () => api.get<Post[]>("/posts"), enabled });
+  const jobs = useQuery({ queryKey: ["jobs"], queryFn: () => api.get<Job[]>("/jobs"), enabled });
   const needle = term.trim();
   const notes = useQuery({
     queryKey: ["notes", "search", needle],
@@ -71,8 +99,20 @@ export function GlobalSearch() {
     placeholderData: (previous) => previous,
   });
   const results = useMemo(
-    () => searchResults(term, { notes: notes.data, projects: projects.data, paths: paths.data, courses: courses.data, tasks: tasks.data, goals: goals.data }),
-    [term, notes.data, projects.data, paths.data, courses.data, tasks.data, goals.data],
+    () =>
+      searchResults(term, {
+        notes: notes.data,
+        projects: projects.data,
+        paths: paths.data,
+        courses: courses.data,
+        tasks: tasks.data,
+        goals: goals.data,
+        phases: phases.data,
+        pipeline: pipeline.data,
+        posts: posts.data,
+        jobs: jobs.data,
+      }),
+    [term, notes.data, projects.data, paths.data, courses.data, tasks.data, goals.data, phases.data, pipeline.data, posts.data, jobs.data],
   );
 
   useEffect(() => {

@@ -29,6 +29,7 @@ export interface ImportResult {
 export type ProjectStatus = "planning" | "in_progress" | "paused" | "completed" | "archived";
 export type TaskStatus = "todo" | "in_progress" | "done";
 export type CourseStatus = "planned" | "in_progress" | "completed";
+export type CourseRole = "main" | "complement" | "optional";
 export type GoalKind = "weekly_study_hours" | "total_study_hours" | "completed_projects" | "completed_courses" | "manual";
 
 export interface User {
@@ -55,6 +56,7 @@ export interface StudySession {
   study_date: string;
   duration_minutes: number;
   technology: string | null;
+  activity: string | null;
   notes: string | null;
   journal_entry_id: number | null;
   created_at: string;
@@ -121,6 +123,8 @@ export interface Project {
   github_url: string | null;
   demo_url: string | null;
   learnings: string | null;
+  requirements: string | null;
+  phase_id: number | null;
   technologies: string[];
   completed_at: string | null;
 }
@@ -143,6 +147,7 @@ export interface ProjectDetail extends Project {
   tasks: Task[];
   updates: ProjectUpdate[];
   journal_entries: JournalSummary[];
+  posts: PostSummary[];
   tasks_total: number;
   tasks_done: number;
 }
@@ -164,6 +169,12 @@ export interface Course {
   completed_minutes: number;
   progress_percent: number;
   thumbnail_url: string | null;
+  role: CourseRole | null;
+  cost: string | null;
+  language: string | null;
+  hours: number | null;
+  why_watch: string | null;
+  phase_id: number | null;
 }
 
 export interface Video {
@@ -438,4 +449,121 @@ export interface NotionImportResult {
   dry_run: boolean;
   created: ImportCounts;
   skipped: ImportCounts;
+}
+
+// ---------- plano (fases, pipelines, metas de horas), posts e vagas ----------
+
+export type PhaseStatus = "not_started" | "in_progress" | "done";
+export type Pipeline = "technology" | "book" | "academic" | "free_study" | "project";
+export type PipelineStatus = "planned" | "active" | "done";
+
+export interface Phase {
+  id: number;
+  number: string;
+  name: string;
+  start_date: string | null;
+  end_date: string | null;
+  duration_days: number | null;
+  objective: string | null;
+  deliverable: string | null;
+  done_when: string | null;
+  status: PhaseStatus;
+  position: number;
+}
+
+export interface PipelineItem {
+  id: number;
+  pipeline: Pipeline;
+  title: string;
+  status: PipelineStatus;
+  start_date: string | null;
+  end_date: string | null;
+  deliverable: string | null;
+  notes: string | null;
+  phase_id: number | null;
+  position: number;
+  archived: boolean;
+}
+
+export interface HourTarget {
+  id: number;
+  activity: string;
+  weekly_minutes: number;
+  start_date: string | null;
+  end_date: string | null;
+  position: number;
+}
+
+export interface HoursWeek {
+  week_start: string;
+  week_end: string;
+  rows: { activity: string; target_minutes: number; logged_minutes: number }[];
+  unassigned_minutes: number;
+  total_target_minutes: number;
+  total_logged_minutes: number;
+}
+
+export type PostKind = "project" | "short";
+export type PostStatus = "planned" | "draft" | "published";
+
+export interface Post {
+  id: number;
+  title: string;
+  kind: PostKind;
+  status: PostStatus;
+  planned_date: string | null;
+  url: string | null;
+  body: string | null;
+  project_id: number | null;
+  phase_id: number | null;
+  archived: boolean;
+}
+
+export interface PostSummary {
+  id: number;
+  title: string;
+  status: PostStatus;
+  planned_date: string | null;
+}
+
+export type JobPriority = "first" | "also" | "later" | "watch";
+export type JobStatus = "not_applied" | "applied" | "interview" | "offer" | "rejected";
+
+export interface Job {
+  id: number;
+  company: string;
+  role: string;
+  priority: JobPriority;
+  url: string | null;
+  min_semester: number | null;
+  status: JobStatus;
+  status_date: string | null;
+  notes: string | null;
+  archived: boolean;
+}
+
+export type CalendarKind = "phase" | "pipeline" | "post" | "task" | "course_week";
+
+export interface CalendarEvent {
+  kind: CalendarKind;
+  id: number;
+  title: string;
+  start: string;
+  end: string;
+  done: boolean;
+}
+
+export interface Overview {
+  today: string;
+  goals: Goal[];
+  today_plan: { items: ScheduleItem[]; planned_minutes: number; done_minutes: number; logged_minutes: number };
+  week: { hours: HoursWeek; checklist: { items: ChecklistItem[]; done: number; total: number } };
+  overdue: {
+    tasks: { id: number; title: string; due_date: string }[];
+    phases: { id: number; number: string; name: string; end_date: string }[];
+    pipeline: { id: number; pipeline: Pipeline; title: string; end_date: string }[];
+    posts: { id: number; title: string; planned_date: string }[];
+    course_weeks: { id: number; label: string; course_id: number; course_title: string; study_date: string }[];
+  };
+  progress: { phases_done: number; phases_total: number; course_weeks_done: number; course_weeks_total: number };
 }

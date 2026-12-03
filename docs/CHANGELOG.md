@@ -10,9 +10,19 @@
 
 - **Importar do Notion, pacote completo:** além de páginas, cursos e checklist, o pacote aceita `phases`, `pipeline`, `hour_targets`, `projects`, `posts`, `jobs` e `goals`, e os campos novos de curso (papel, custo, idioma, horas, por que assistir, fase). As ligações vêm por chave (`phase_key`) ou por nome (`project`), nunca por id. Fases, itens, metas de horas, posts e vagas usam `source_key`; projetos, metas e cursos, que não têm chave, são reconhecidos pelo nome (sem diferenciar maiúsculas). Valem as mesmas regras do app: um item ativo por pipeline, Estudo livre sem datas. A tela de importação mostra e conta os tipos novos.
 
+### Telas novas e alteradas
+
+- **Plano** (`/plano`, em "Mais"): fases com período, objetivo, entrega e "pronto quando"; quadro dos cinco pipelines (ativo no topo, ativar e concluir com um clique, arquivar); metas de horas com a comparação da semana.
+- **Posts** (`/posts`): quadro por status (planejado, rascunho, publicado). **Vagas** (`/vagas`): tabela com busca sem acentos, filtro por status e prioridade e ordenação por prioridade, empresa ou data do status.
+- **Calendário** (`/calendario`): mês de segunda a domingo com fases, itens, posts, tarefas e semanas de curso; cada evento leva à tela onde é editado.
+- **Início:** novo bloco com o plano de hoje, as horas da semana × metas e a checklist, os atrasados e o progresso das fases e semanas do curso.
+- Formulários: curso ganhou papel, fase, custo, idioma, carga horária e por que assistir; projeto ganhou requisitos e fase (o detalhe do projeto mostra os requisitos e os posts ligados); sessão de estudo ganhou a atividade, com sugestões vindas das metas de horas.
+- **Busca** encontra também fases, itens de pipeline, posts e vagas. **Configurações** ganhou "Exportar meus dados".
+
 ### Verificação
 
-- Backend: 419 testes (19 novos, inclusive isolamento entre contas). Frontend: 107 testes e build.
+- Backend: 419 testes (19 novos, inclusive isolamento entre contas). Frontend: 116 testes (funções puras de `lib/plan.ts` e da busca), typecheck e build.
+- Não conferido no navegador nesta sessão: os servidores locais não puderam ser iniciados na execução automática.
 
 ## 2026-12-03 (substituir o Notion, fases 2 e 3: backend do plano)
 

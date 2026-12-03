@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { normalize, searchResults } from "../../components/Search";
 import type { NoteSummary } from "../../lib/types";
-import type { Goal, LearningPath, Project, Task } from "../../lib/types";
+import type { Goal, Job, LearningPath, Phase, PipelineItem, Post, Project, Task } from "../../lib/types";
 import { sortGoals } from "./GoalsCard";
 import { sortProjects } from "./ProjectsCard";
 import { sortPending } from "./TasksCard";
@@ -48,5 +48,20 @@ describe("busca", () => {
       notes: [{ id: 4, title: "Week 4", snippet: "…um ponteiro guarda um endereço…" } as NoteSummary],
     });
     expect(resultados).toEqual([{ key: "n4", kind: "Página", title: "Week 4", detail: "…um ponteiro guarda um endereço…", to: "/caderno/4" }]);
+  });
+
+  it("encontra fases, itens dos pipelines, posts e vagas, sem acentos", () => {
+    const resultados = searchResults("estagio", {
+      phases: [{ id: 1, number: "C", name: "Estágio", objective: null } as Phase],
+      pipeline: [{ id: 2, title: "Livro sobre estágio", pipeline: "book", notes: null } as PipelineItem],
+      posts: [{ id: 3, title: "Comecei o estágio", body: null } as Post],
+      jobs: [{ id: 4, company: "Empresa", role: "Estágio em dados", notes: null } as Job],
+    });
+    expect(resultados.map((r) => [r.kind, r.to])).toEqual([
+      ["Fase", "/plano"],
+      ["Pipeline", "/plano"],
+      ["Post", "/posts"],
+      ["Vaga", "/vagas"],
+    ]);
   });
 });

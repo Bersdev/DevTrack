@@ -3,6 +3,8 @@ import {
   ArrowLeft,
   BarChart3,
   BookOpen,
+  Briefcase,
+  CalendarRange,
   CalendarDays,
   Ellipsis,
   FolderKanban,
@@ -11,6 +13,8 @@ import {
   ListChecks,
   LogOut,
   Map as MapIcon,
+  Megaphone,
+  Milestone,
   Moon,
   NotebookPen,
   NotebookText,
@@ -45,6 +49,10 @@ const MAIN: NavEntry[] = [
 ];
 
 const MORE: NavEntry[] = [
+  ["/plano", "Plano", Milestone],
+  ["/calendario", "Calendário", CalendarRange],
+  ["/posts", "Posts", Megaphone],
+  ["/vagas", "Vagas", Briefcase],
   ["/desempenho", "Desempenho", BarChart3],
   ["/metas", "Metas e evolução", Target],
   ["/estudos", "Estudos", BookOpen],

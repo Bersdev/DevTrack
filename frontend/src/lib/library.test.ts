@@ -20,6 +20,12 @@ function course(id: number, title: string, technology: string | null, completed 
     completed_minutes: 0,
     progress_percent: total ? Math.round((completed / total) * 100) : 0,
     thumbnail_url: null,
+    role: null,
+    cost: null,
+    language: null,
+    hours: null,
+    why_watch: null,
+    phase_id: null,
   };
 }
 

@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import { Badge, Button, DeleteButton, Empty, ErrorNote, Loaded, Modal, Progress, SectionTitle, TextArea, useAction } from "../components/ui";
 import { api } from "../lib/api";
 import { formatDate, formatDateTime } from "../lib/format";
-import { PRIORITY, PROJECT_STATUS } from "../lib/labels";
+import { POST_STATUS, PRIORITY, PROJECT_STATUS } from "../lib/labels";
 import type { ProjectDetail, Task, TaskStatus } from "../lib/types";
 import { ProjectForm, ProjectImage, statusTone } from "./Projects";
 import { TaskForm, TaskList } from "./Tasks";
@@ -54,6 +54,12 @@ function Content({ project }: { project: ProjectDetail }) {
                 <p className="prose-note">{project.objective}</p>
               </div>
             )}
+            {project.requirements && (
+              <div>
+                <h2 className="text-sm text-muted">Requisitos</h2>
+                <p className="prose-note">{project.requirements}</p>
+              </div>
+            )}
             {project.learnings && (
               <div>
                 <h2 className="text-sm text-muted">Aprendizados adquiridos</h2>
@@ -77,6 +83,21 @@ function Content({ project }: { project: ProjectDetail }) {
               />
             )}
           </section>
+
+          {project.posts.length > 0 && (
+            <section>
+              <SectionTitle action={<Link to="/posts" className="text-sm text-accent-ink underline">Ver posts</Link>}>Posts</SectionTitle>
+              <ul className="space-y-1.5">
+                {project.posts.map((post) => (
+                  <li key={post.id} className="flex flex-wrap items-center gap-2 text-sm">
+                    <span>{post.title}</span>
+                    <Badge tone={post.status === "published" ? "ok" : "neutral"}>{POST_STATUS[post.status]}</Badge>
+                    {post.planned_date && <span className="text-faint">{formatDate(post.planned_date)}</span>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <section>
             <SectionTitle>Registros do Diário</SectionTitle>

@@ -6,6 +6,7 @@ import { api, queryString } from "../lib/api";
 import { formValues, formatDate } from "../lib/format";
 import { PRIORITY, PROJECT_STATUS, options } from "../lib/labels";
 import type { Project } from "../lib/types";
+import { PhaseSelect } from "./Plan";
 
 export function ProjectForm({ project, onDone }: { project?: Project; onDone: () => void }) {
   const save = useAction(
@@ -17,7 +18,7 @@ export function ProjectForm({ project, onDone }: { project?: Project; onDone: ()
       className="space-y-3"
       onSubmit={(event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        save.mutate(formValues(new FormData(event.currentTarget), { numbers: ["progress_percent"], lists: ["technologies"] }));
+        save.mutate(formValues(new FormData(event.currentTarget), { numbers: ["progress_percent", "phase_id"], lists: ["technologies"] }));
       }}
     >
       <TextField label="Nome" name="name" defaultValue={project?.name} required />
@@ -36,6 +37,8 @@ export function ProjectForm({ project, onDone }: { project?: Project; onDone: ()
         <TextField label="Link de demonstração" name="demo_url" type="url" defaultValue={project?.demo_url ?? ""} placeholder="https://" />
       </div>
       <TextField label="Endereço da imagem" name="image_url" type="url" defaultValue={project?.image_url ?? ""} placeholder="https://" hint="Se ficar vazio, usamos a inicial do nome." />
+      <TextArea label="Requisitos" name="requirements" defaultValue={project?.requirements ?? ""} hint="O que o projeto precisa ter para ser entregue." />
+      <PhaseSelect value={project?.phase_id} />
       <TextArea label="Aprendizados adquiridos" name="learnings" defaultValue={project?.learnings ?? ""} />
       <ErrorNote error={save.error} />
       <Button type="submit" variant="primary" disabled={save.isPending}>

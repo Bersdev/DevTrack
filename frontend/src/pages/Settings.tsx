@@ -101,12 +101,18 @@ export function SettingsPage() {
             </Group>
             <Group title="Importar do Notion">
               <p className="text-muted">
-                Traga páginas, semanas de curso e checklists de um arquivo exportado.{" "}
+                Traga páginas, cursos, checklists, fases, pipelines, posts, vagas e metas de um arquivo exportado.{" "}
                 <Link to="/importar/notion" className="text-accent-ink underline">
                   Conferir e importar
                 </Link>
                 .
               </p>
+            </Group>
+            <Group title="Exportar dados">
+              <p className="text-muted">Baixe uma cópia de tudo o que você registrou, num arquivo JSON. Senha e sessões de login não entram.</p>
+              <a href="/api/v1/export" download className="btn">
+                Exportar meus dados
+              </a>
             </Group>
             <Group title="Aparência">
               <SelectField

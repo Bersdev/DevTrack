@@ -23,6 +23,7 @@ import type {
 import { EvolutionCard } from "./dashboard/EvolutionCard";
 import { GoalsCard } from "./dashboard/GoalsCard";
 import { ContinueWatchingCard, TechnologyProgressCard } from "./dashboard/LibraryCards";
+import { PlanOverview } from "./dashboard/PlanOverview";
 import { ProjectsCard } from "./dashboard/ProjectsCard";
 import { RoadmapCard } from "./dashboard/RoadmapCard";
 import { Stats, type StatsData } from "./dashboard/Stats";
@@ -151,6 +152,8 @@ function Content({ data }: { data: DashboardData }) {
       )}
 
       <Stats data={stats} />
+
+      <PlanOverview />
 
       <div className="grid gap-5 xl:grid-cols-12">
         <ContinueWatchingCard />

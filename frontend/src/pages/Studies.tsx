@@ -3,10 +3,14 @@ import { useState, type FormEvent } from "react";
 import { Badge, Button, DeleteButton, Empty, ErrorNote, Loaded, Modal, PageHeader, Panel, SectionTitle, SelectField, TextArea, TextField, useAction } from "../components/ui";
 import { api } from "../lib/api";
 import { formValues, formatDate, formatMinutes, today } from "../lib/format";
-import { COURSE_STATUS, options } from "../lib/labels";
-import type { Course, CourseStatus, StudySession, Technology } from "../lib/types";
+import { COURSE_ROLE, COURSE_STATUS, options } from "../lib/labels";
+import type { Course, CourseStatus, HourTarget, StudySession, Technology } from "../lib/types";
+import { PhaseSelect } from "./Plan";
 
 export function SessionForm({ session, onDone }: { session?: StudySession; onDone: () => void }) {
+  // As atividades das metas de horas viram sugestões, para o nome bater com a meta.
+  const targets = useQuery({ queryKey: ["hour-targets"], queryFn: () => api.get<HourTarget[]>("/planning/hour-targets") });
+  const activities = [...new Set((targets.data ?? []).map((target) => target.activity))];
   const save = useAction(
     (values: Record<string, unknown>) =>
       session ? api.patch(`/study-sessions/${session.id}`, values) : api.post("/study-sessions", values),
@@ -24,7 +28,23 @@ export function SessionForm({ session, onDone }: { session?: StudySession; onDon
         <TextField label="Data" name="study_date" type="date" max={today()} defaultValue={session?.study_date ?? today()} required />
         <TextField label="Duração em minutos" name="duration_minutes" type="number" min={1} max={1440} defaultValue={session?.duration_minutes} required />
       </div>
-      <TextField label="Tecnologia ou assunto" name="technology" defaultValue={session?.technology ?? ""} placeholder="Python" />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <TextField label="Tecnologia ou assunto" name="technology" defaultValue={session?.technology ?? ""} placeholder="Python" />
+        <TextField
+          label="Atividade"
+          name="activity"
+          list="session-activities"
+          maxLength={60}
+          defaultValue={session?.activity ?? ""}
+          placeholder="CS50"
+          hint="Conta para a meta de horas com o mesmo nome."
+        />
+        <datalist id="session-activities">
+          {activities.map((activity) => (
+            <option key={activity} value={activity} />
+          ))}
+        </datalist>
+      </div>
       <TextArea label="Anotações" name="notes" defaultValue={session?.notes ?? ""} />
       <ErrorNote error={save.error} />
       <Button type="submit" variant="primary" disabled={save.isPending}>
@@ -107,7 +127,7 @@ function CourseForm({ course, onDone }: { course?: Course; onDone: () => void })
       className="space-y-3"
       onSubmit={(event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        save.mutate(formValues(new FormData(event.currentTarget)));
+        save.mutate(formValues(new FormData(event.currentTarget), { numbers: ["hours", "phase_id"] }));
       }}
     >
       <TextField label="Nome do curso" name="title" defaultValue={course?.title} required />
@@ -118,6 +138,14 @@ function CourseForm({ course, onDone }: { course?: Course; onDone: () => void })
         <TextField label="Previsão de conclusão" name="target_date" type="date" defaultValue={course?.target_date ?? ""} />
       </div>
       <TextField label="Link" name="url" type="url" defaultValue={course?.url ?? ""} placeholder="https://" />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <SelectField label="Papel no plano" name="role" defaultValue={course?.role ?? ""} allowEmpty="Sem papel" choices={options(COURSE_ROLE)} />
+        <PhaseSelect value={course?.phase_id} />
+        <TextField label="Custo" name="cost" defaultValue={course?.cost ?? ""} placeholder="Grátis" maxLength={100} />
+        <TextField label="Idioma" name="language" defaultValue={course?.language ?? ""} placeholder="Inglês com legenda" maxLength={100} />
+        <TextField label="Carga horária (horas)" name="hours" type="number" min={0} defaultValue={course?.hours ?? ""} />
+      </div>
+      <TextArea label="Por que assistir" name="why_watch" defaultValue={course?.why_watch ?? ""} />
       <ErrorNote error={save.error} />
       <Button type="submit" variant="primary" disabled={save.isPending}>
         Salvar curso

@@ -4,6 +4,8 @@ import { Layout } from "./components/Layout";
 import { ErrorNote } from "./components/ui";
 import { useMe } from "./lib/auth";
 import { ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage } from "./pages/Auth";
+import { CalendarPage } from "./pages/Calendar";
+import { JobsPage, PostsPage } from "./pages/Career";
 import { DashboardPage } from "./pages/Dashboard";
 import { GoalsPage } from "./pages/Goals";
 import { JournalPage } from "./pages/Journal";
@@ -12,6 +14,7 @@ import { MapViewPage, MapsPage } from "./pages/Maps";
 import { NotebookPage } from "./pages/Notebook";
 import { NotionImportPage } from "./pages/NotionImport";
 import { PerformancePage } from "./pages/Performance";
+import { PlanPage } from "./pages/Plan";
 import { SchedulePage } from "./pages/Schedule";
 import { ProfilePage } from "./pages/Profile";
 import { ProjectDetailPage } from "./pages/ProjectDetail";
@@ -83,6 +86,10 @@ export function App() {
           <Route path="/projetos/:id" element={<ProjectDetailPage />} />
           <Route path="/tarefas" element={<TasksPage />} />
           <Route path="/metas" element={<GoalsPage />} />
+          <Route path="/plano" element={<PlanPage />} />
+          <Route path="/calendario" element={<CalendarPage />} />
+          <Route path="/posts" element={<PostsPage />} />
+          <Route path="/vagas" element={<JobsPage />} />
           <Route path="/perfil" element={<ProfilePage />} />
           <Route path="/configuracoes" element={<SettingsPage />} />
           <Route path="*" element={<NotFound />} />
