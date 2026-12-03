@@ -1,5 +1,17 @@
 # Alterações
 
+## 2026-12-03 (substituir o Notion: exportar, resumo do Início e calendário)
+
+### Adicionado (só API)
+
+- **Exportar** (`GET /export`, R12): baixa um JSON com tudo o que é da conta (perfil e todas as tabelas com dono, inclusive as de ligação), para backup. Nunca inclui senha, sessões, tokens de redefinição nem o controle de limite de requisições.
+- **Resumo do Início** (`GET /planning/overview`, R1): metas ativas; o plano de hoje (cronograma e minutos registrados); a semana (horas × metas e checklist); os atrasados (tarefas, fases, itens de pipeline, posts não publicados e semanas de curso pendentes com data passada); e o progresso geral (fases e semanas do curso concluídas).
+- **Calendário** (`GET /planning/calendar?start=&end=`): fases, itens de pipeline, posts, tarefas e semanas de curso do período (até um ano).
+
+### Verificação
+
+- Backend: 412 testes (12 novos, inclusive isolamento entre contas).
+
 ## 2026-12-03 (substituir o Notion, fases 2 e 3: backend do plano)
 
 ### Adicionado (só API; as telas vêm na próxima parte)

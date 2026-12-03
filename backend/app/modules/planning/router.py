@@ -5,7 +5,7 @@ from fastapi import APIRouter, status
 from app.core.database import Db
 from app.core.dates import local_today
 from app.modules.auth.dependencies import CurrentUser
-from app.modules.planning import schemas, service
+from app.modules.planning import overview, schemas, service
 from app.modules.schedule.service import monday_of
 
 router = APIRouter(prefix="/planning", tags=["Plano"])
@@ -76,3 +76,13 @@ def delete_target(target_id: int, db: Db, user: CurrentUser):
 @router.get("/hours", response_model=schemas.HoursWeek)
 def hours_week(db: Db, user: CurrentUser, week_start: date | None = None):
     return service.hours_week(db, user, week_start or monday_of(local_today(user.timezone)))
+
+
+@router.get("/overview", response_model=schemas.Overview)
+def read_overview(db: Db, user: CurrentUser):
+    return overview.overview(db, user)
+
+
+@router.get("/calendar", response_model=list[schemas.CalendarEvent])
+def read_calendar(start: date, end: date, db: Db, user: CurrentUser):
+    return overview.calendar(db, user, start, end)

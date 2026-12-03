@@ -1,10 +1,13 @@
 import datetime as dt
-from typing import Annotated, ClassVar
+from typing import Annotated, ClassVar, Literal
 
 from pydantic import Field, model_validator
 
 from app.core.schemas import LongText, PatchSchema, Schema, Title
+from app.modules.goals.schemas import GoalRead
+from app.modules.notes.schemas import ChecklistRead
 from app.modules.planning.models import PhaseStatus, Pipeline, PipelineStatus
+from app.modules.schedule.schemas import ScheduleRead
 
 Position = Annotated[int, Field(ge=0, le=1_000_000)]
 PhaseNumber = Annotated[str, Field(min_length=1, max_length=10)]
@@ -148,3 +151,94 @@ class HoursWeek(Schema):
     unassigned_minutes: int
     total_target_minutes: int
     total_logged_minutes: int
+
+
+# ---------- Início e calendário ----------
+
+
+class TodayPlan(Schema):
+    items: list[ScheduleRead]
+    planned_minutes: int
+    done_minutes: int
+    logged_minutes: int
+
+
+class WeekChecklist(Schema):
+    items: list[ChecklistRead]
+    done: int
+    total: int
+
+
+class OverviewWeek(Schema):
+    hours: HoursWeek
+    checklist: WeekChecklist
+
+
+class OverdueTask(Schema):
+    id: int
+    title: str
+    due_date: dt.date
+
+
+class OverduePhase(Schema):
+    id: int
+    number: str
+    name: str
+    end_date: dt.date
+
+
+class OverduePipeline(Schema):
+    id: int
+    pipeline: Pipeline
+    title: str
+    end_date: dt.date
+
+
+class OverduePost(Schema):
+    id: int
+    title: str
+    planned_date: dt.date
+
+
+class OverdueCourseWeek(Schema):
+    id: int
+    label: str
+    course_id: int
+    course_title: str
+    study_date: dt.date
+
+
+class Overdue(Schema):
+    tasks: list[OverdueTask]
+    phases: list[OverduePhase]
+    pipeline: list[OverduePipeline]
+    posts: list[OverduePost]
+    course_weeks: list[OverdueCourseWeek]
+
+
+class Progress(Schema):
+    phases_done: int
+    phases_total: int
+    course_weeks_done: int
+    course_weeks_total: int
+
+
+class Overview(Schema):
+    today: dt.date
+    goals: list[GoalRead]
+    today_plan: TodayPlan
+    week: OverviewWeek
+    overdue: Overdue
+    progress: Progress
+
+
+CalendarKind = Literal["phase", "pipeline", "post", "task", "course_week"]
+
+
+class CalendarEvent(Schema):
+    kind: CalendarKind
+    id: int
+    title: str
+    start: dt.date
+    end: dt.date
+    done: bool

@@ -11,6 +11,7 @@ from app.modules.auth.dependencies import write_budget
 from app.modules.auth.router import router as auth_router
 from app.modules.career.router import router as career_router
 from app.modules.catalog.router import router as catalog_router
+from app.modules.export.router import router as export_router
 from app.modules.gamification.router import router as gamification_router
 from app.modules.goals.router import router as goals_router
 from app.modules.imports.router import router as imports_router
@@ -76,6 +77,7 @@ for module_router in (
     gamification_router,
     analytics_router,
     imports_router,
+    export_router,
 ):
     api.include_router(module_router)
 app.include_router(api)
