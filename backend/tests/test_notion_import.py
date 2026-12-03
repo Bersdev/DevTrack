@@ -89,3 +89,11 @@ def test_dados_ficam_na_conta_de_quem_importou(client, other_client):
     # A mesma origem importada por outra pessoa cria registros dela, sem tocar nos da primeira.
     assert other_client.post(URL, json=PACOTE).json()["created"]["notes"] == 3
     assert len(client.get("/api/v1/notes").json()) == 3
+
+
+def test_ciclo_entre_paginas_maes_e_recusado_sem_gravar(client):
+    ciclo = {"notes": [{"key": "a", "title": "A", "parent_key": "b"}, {"key": "b", "title": "B", "parent_key": "a"}]}
+    assert client.post(URL, json=ciclo).status_code == 422
+    dentro_de_si = {"notes": [{"key": "c", "title": "C", "parent_key": "c"}]}
+    assert client.post(URL, json=dentro_de_si).status_code == 422
+    assert client.get("/api/v1/notes").json() == []

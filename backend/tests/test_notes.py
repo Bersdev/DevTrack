@@ -70,3 +70,15 @@ def test_uma_pessoa_nao_acessa_notas_de_outra(client, other_client):
     assert other_client.patch(f"/api/v1/notes/{nota['id']}", json={"title": "x"}).status_code == 404
     assert other_client.delete(f"/api/v1/notes/{nota['id']}").status_code == 404
     assert other_client.post("/api/v1/notes", json={"title": "x", "parent_id": nota["id"]}).status_code == 404
+
+
+def test_ciclo_ja_gravado_no_banco_nao_trava_a_api(client, db):
+    from app.modules.notes.models import Note
+
+    a = client.post("/api/v1/notes", json={"title": "A"}).json()
+    b = client.post("/api/v1/notes", json={"title": "B", "parent_id": a["id"]}).json()
+    c = client.post("/api/v1/notes", json={"title": "C"}).json()
+    # Dado ruim gravado direto no banco: A dentro de B, e B dentro de A.
+    db.get(Note, a["id"]).parent_id = b["id"]
+    db.commit()
+    assert client.patch(f"/api/v1/notes/{c['id']}", json={"parent_id": a["id"]}).status_code == 422

@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { Archive, ArchiveRestore, ArrowDown, ArrowUp, ChevronRight, Eye, FilePlus2, FileText, Pencil, Plus } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router";
 import { IconButton } from "../components/Checklist";
 import { MarkdownView } from "../components/Markdown";
-import { Badge, Button, DeleteButton, DotLoader, Empty, ErrorNote, Loaded, PageHeader, useAction } from "../components/ui";
+import { Badge, Button, DeleteButton, Empty, ErrorNote, Loaded, PageHeader, useAction } from "../components/ui";
 import { api, queryString } from "../lib/api";
 import { formatDateTime } from "../lib/format";
 import { ancestors, buildTree, descendantIds, linkWikiTitles, swapOrder, toggleTaskLine, type TreeNode } from "../lib/notes";
@@ -327,20 +327,31 @@ function NoteView({ id }: { id: number }) {
   );
 }
 
-/** /caderno/nova?titulo=X: cria a página de um [[link]] e abre o editor. */
+/**
+ * /caderno/nova?titulo=X: pede confirmação antes de criar. Criar só por abrir o endereço
+ * deixaria um link enviado por outra pessoa criar páginas na sua conta.
+ */
 function NewFromLink() {
   const [params] = useSearchParams();
   const create = useCreateNote();
   const title = (params.get("titulo") ?? "").trim().slice(0, 200) || "Sem título";
-  // O React executa efeitos duas vezes em desenvolvimento; a ref garante uma única página.
-  const started = useRef(false);
-  const { mutate } = create;
-  useEffect(() => {
-    if (started.current) return;
-    started.current = true;
-    mutate({ title });
-  }, [mutate, title]);
-  return create.isError ? <ErrorNote error={create.error} /> : <DotLoader label="Criando página" />;
+  return (
+    <div className="max-w-lg">
+      <PageHeader title="Nova página" />
+      <p className="mb-4">
+        Criar a página <strong>{title}</strong> no Caderno?
+      </p>
+      <ErrorNote error={create.error} />
+      <div className="mt-3 flex gap-2">
+        <Button variant="primary" disabled={create.isPending} onClick={() => create.mutate({ title })}>
+          Criar página
+        </Button>
+        <Link to="/caderno" className="btn">
+          Cancelar
+        </Link>
+      </div>
+    </div>
+  );
 }
 
 export function NotebookPage() {

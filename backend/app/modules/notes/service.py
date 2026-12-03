@@ -30,9 +30,12 @@ def _check_parent(db: Session, user: User, note: Note | None, parent_id: int | N
     if parent_id is None:
         return
     parent = get_owned(db, Note, parent_id, user.id)
-    while parent is not None and note is not None:
-        if parent.id == note.id:
+    # `seen` impede laço infinito se o banco já tiver um ciclo gravado (dado corrompido).
+    seen: set[int] = set()
+    while parent is not None:
+        if (note is not None and parent.id == note.id) or parent.id in seen:
             raise ValidationFailed("Uma página não pode ficar dentro dela mesma nem de uma subpágina sua.")
+        seen.add(parent.id)
         parent = db.get(Note, parent.parent_id) if parent.parent_id else None
 
 

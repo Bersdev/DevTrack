@@ -100,6 +100,16 @@ def _validate(package: NotionPackage) -> None:
     for note in package.notes:
         if note.parent_key and note.parent_key not in known:
             raise ValidationFailed(f'A página "{note.title}" está dentro de uma página que não veio no pacote.')
+    # Segue a corrente de páginas mães de cada página: se voltar a uma já vista, há um ciclo.
+    parent_of = {note.key: note.parent_key for note in package.notes}
+    for note in package.notes:
+        seen = {note.key}
+        current = note.parent_key
+        while current:
+            if current in seen:
+                raise ValidationFailed(f'A página "{note.title}" acaba dentro dela mesma: as páginas mães formam um ciclo.')
+            seen.add(current)
+            current = parent_of.get(current)
     for course in package.courses:
         for week in course.weeks:
             if week.note_key and week.note_key not in known:
