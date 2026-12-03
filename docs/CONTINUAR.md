@@ -32,6 +32,7 @@ O banco local precisou de `alembic upgrade head` (a produção aplica sozinha ao
 
 - 2026-12-03: pacote completo importado na conta do estudante, pelo Chrome dele já logado. Conferência sem gravar antes (tudo novo, nada existia); criou 15 páginas, 8 cursos, 12 semanas, 5 itens de checklist, 9 fases, 30 itens de pipeline, 8 metas de horas, 1 projeto, 10 vagas e 3 metas. Plano, Início, horas e calendário responderam 200.
 - A conta já tinha o curso "CS50x em Português" (playlist da Biblioteca) e o projeto "Projeto 1 — To-do list no terminal"; o pacote criou "CS50x" e "DevTrack" à parte.
+- Depois, a pedido do estudante, ficou um só curso: as 12 semanas (marcas, datas e páginas) e os dados do plano foram copiados para "CS50x em Português" (a playlist), a Aula 2 foi marcada como vista e o "CS50x" importado foi excluído. **Não reimportar `devtrack-notion-completo.json`:** como as semanas copiadas não têm `source_key`, o pacote recriaria o "CS50x" e as 12 semanas.
 - Falta só o estudante comparar com o Notion antes de deixar de usá-lo, e marcar como ativo o livro que estiver lendo.
 
 ## Cuidados aprendidos
