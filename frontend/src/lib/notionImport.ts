@@ -33,13 +33,79 @@ export interface PackageChecklist {
   done?: boolean;
 }
 
+/** Registros do plano: só a forma geral; os campos de cada um a API confere. */
+export interface PackagePhase {
+  key: string;
+  number: string;
+  name: string;
+  start_date?: string | null;
+  end_date?: string | null;
+  status?: string;
+}
+
+export interface PackagePipelineItem {
+  key: string;
+  pipeline: string;
+  title: string;
+  status?: string;
+  start_date?: string | null;
+  end_date?: string | null;
+  phase_key?: string | null;
+}
+
+export interface PackageHourTarget {
+  key: string;
+  activity: string;
+  weekly_minutes: number;
+  start_date?: string | null;
+  end_date?: string | null;
+}
+
+export interface PackagePost {
+  key: string;
+  title: string;
+  kind: string;
+  status?: string;
+  planned_date?: string | null;
+  project?: string | null;
+  phase_key?: string | null;
+}
+
+export interface PackageJob {
+  key: string;
+  company: string;
+  role: string;
+  priority?: string;
+  status?: string;
+}
+
+export interface PackageGoal {
+  title: string;
+  target_value: number;
+  due_date?: string | null;
+}
+
+export interface PackageProject {
+  name: string;
+  status?: string;
+  phase_key?: string | null;
+}
+
 export interface NotionPackage {
   notes: PackageNote[];
   courses: PackageCourse[];
   checklists: PackageChecklist[];
+  phases: PackagePhase[];
+  pipeline: PackagePipelineItem[];
+  hour_targets: PackageHourTarget[];
+  posts: PackagePost[];
+  jobs: PackageJob[];
+  goals: PackageGoal[];
+  projects: PackageProject[];
 }
 
-const FORMAT_ERROR = "O JSON não tem o formato do pacote do Notion (notes, courses, checklists).";
+const LISTS = ["notes", "courses", "checklists", "phases", "pipeline", "hour_targets", "posts", "jobs", "goals", "projects"] as const;
+const FORMAT_ERROR = "O JSON não tem o formato do pacote do Notion (notes, courses, checklists, phases...).";
 
 /**
  * Lê o arquivo gerado a partir do Notion. Só confere a forma geral; quem valida cada campo é a API.
@@ -54,15 +120,21 @@ export function parsePackage(text: string): { pkg: NotionPackage | null; counts:
   }
   if (typeof data !== "object" || data === null || Array.isArray(data)) return { pkg: null, counts: null, error: FORMAT_ERROR };
   const raw = data as Record<string, unknown>;
-  const lists = ["notes", "courses", "checklists"].map((name) => raw[name] ?? []);
-  if (!lists.every(Array.isArray)) return { pkg: null, counts: null, error: FORMAT_ERROR };
-  const [notes, courses, checklists] = lists as [PackageNote[], PackageCourse[], PackageChecklist[]];
-  const pkg = { notes, courses, checklists };
-  const counts = {
-    notes: notes.length,
-    courses: courses.length,
-    weeks: courses.reduce((total, course) => total + (Array.isArray(course?.weeks) ? course.weeks.length : 0), 0),
-    checklist: checklists.length,
+  const entries = LISTS.map((name) => [name, raw[name] ?? []] as const);
+  if (!entries.every(([, list]) => Array.isArray(list))) return { pkg: null, counts: null, error: FORMAT_ERROR };
+  const pkg = Object.fromEntries(entries) as unknown as NotionPackage;
+  const counts: ImportCounts = {
+    notes: pkg.notes.length,
+    courses: pkg.courses.length,
+    weeks: pkg.courses.reduce((total, course) => total + (Array.isArray(course?.weeks) ? course.weeks.length : 0), 0),
+    checklist: pkg.checklists.length,
+    phases: pkg.phases.length,
+    pipeline: pkg.pipeline.length,
+    hour_targets: pkg.hour_targets.length,
+    posts: pkg.posts.length,
+    jobs: pkg.jobs.length,
+    goals: pkg.goals.length,
+    projects: pkg.projects.length,
   };
   return { pkg, counts, error: null };
 }

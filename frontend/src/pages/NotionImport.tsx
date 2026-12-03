@@ -12,6 +12,13 @@ const LABELS: [keyof ImportCounts, string][] = [
   ["courses", "Cursos"],
   ["weeks", "Semanas de curso"],
   ["checklist", "Itens de checklist"],
+  ["phases", "Fases"],
+  ["pipeline", "Itens de pipeline"],
+  ["hour_targets", "Metas de horas"],
+  ["projects", "Projetos"],
+  ["posts", "Posts"],
+  ["jobs", "Vagas"],
+  ["goals", "Metas"],
 ];
 
 function CountsTable({ result }: { result: NotionImportResult }) {
@@ -34,6 +41,35 @@ function CountsTable({ result }: { result: NotionImportResult }) {
         ))}
       </tbody>
     </table>
+  );
+}
+
+/** Fases, pipelines, posts, vagas, metas e projetos do pacote: uma lista de títulos por tipo. */
+function PlanReview({ pkg }: { pkg: NotionPackage }) {
+  const phaseByKey = new Map(pkg.phases.map((phase) => [phase.key, `${phase.number} · ${phase.name}`]));
+  const groups: [string, string[]][] = [
+    ["Fases", pkg.phases.map((p) => `${p.number} · ${p.name}${p.end_date ? ` (até ${formatDate(p.end_date)})` : ""}`)],
+    ["Pipelines", pkg.pipeline.map((i) => `${i.title} · ${i.pipeline}${i.status === "active" ? " · ativo" : ""}${i.phase_key ? ` · fase ${phaseByKey.get(i.phase_key) ?? i.phase_key}` : ""}`)],
+    ["Metas de horas", pkg.hour_targets.map((t) => `${t.activity}: ${t.weekly_minutes} min/semana${t.start_date ? ` desde ${formatDate(t.start_date)}` : ""}${t.end_date ? ` até ${formatDate(t.end_date)}` : ""}`)],
+    ["Projetos", pkg.projects.map((p) => p.name)],
+    ["Posts", pkg.posts.map((p) => `${p.title}${p.planned_date ? ` · ${formatDate(p.planned_date)}` : ""}`)],
+    ["Vagas", pkg.jobs.map((j) => `${j.company} · ${j.role}`)],
+    ["Metas", pkg.goals.map((g) => g.title)],
+  ];
+  return (
+    <>
+      {groups
+        .filter(([, items]) => items.length > 0)
+        .map(([title, items]) => (
+          <Card key={title} title={`${title} (${items.length})`}>
+            <ul className="max-h-60 space-y-1 overflow-y-auto text-[14px]">
+              {items.map((item, index) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ul>
+          </Card>
+        ))}
+    </>
   );
 }
 
@@ -77,6 +113,7 @@ function PackageReview({ pkg }: { pkg: NotionPackage }) {
             </ul>
           </Card>
         ))}
+        <PlanReview pkg={pkg} />
         {pkg.checklists.length > 0 && (
           <Card title={`Checklist (${pkg.checklists.length})`}>
             <ul className="space-y-1 text-[14px]">
@@ -106,7 +143,7 @@ export function NotionImportPage() {
     <>
       <PageHeader
         title="Importar do Notion"
-        description="Escolha o arquivo JSON com as páginas, as semanas do curso e a checklist. Primeiro confira; nada é gravado até você clicar em Importar. Repetir a importação não duplica nada: o que já existe é pulado e não é sobrescrito."
+        description="Escolha o arquivo JSON com as páginas, os cursos, a checklist, as fases, os pipelines, os posts, as vagas e as metas. Primeiro confira; nada é gravado até você clicar em Importar. Repetir a importação não duplica nada: o que já existe é pulado e não é sobrescrito."
       />
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <label className="btn cursor-pointer">

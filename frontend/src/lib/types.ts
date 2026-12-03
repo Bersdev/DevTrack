@@ -425,6 +425,13 @@ export interface ImportCounts {
   courses: number;
   weeks: number;
   checklist: number;
+  phases: number;
+  pipeline: number;
+  hour_targets: number;
+  posts: number;
+  jobs: number;
+  goals: number;
+  projects: number;
 }
 
 export interface NotionImportResult {
