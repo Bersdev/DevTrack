@@ -20,8 +20,13 @@ Atualizado em 2026-12-03, no fim da sessão automática. O pedido do estudante: 
 
 ## Próximos passos, em ordem
 
-1. **Conferir no navegador** (não foi possível nesta sessão: os servidores locais não puderam ser iniciados na execução automática): Plano, Posts, Vagas, Calendário, Início, formulários de curso, projeto e sessão, busca e Exportar; desktop e 375 px.
-2. Corrigir o que aparecer e publicar.
+Nenhum pendente do meu lado. Conferido em 2026-12-03 à noite:
+- No navegador local: o pacote completo importado numa conta que já tinha o pacote antigo do CS50 (pulou o que existia, criou o resto; reimportar não criou nada).
+- Plano, Início, Vagas, Posts e Calendário sem erro. "Ativar" um segundo item no mesmo pipeline mostra a recusa.
+- Nenhuma tela transborda em 375 px.
+- Backend 419 testes, frontend 116, build ok. Produção com a versão c227ab7.
+
+O banco local precisou de `alembic upgrade head` (a produção aplica sozinha ao iniciar).
 
 ## Só o estudante pode fazer
 
