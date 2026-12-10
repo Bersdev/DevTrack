@@ -110,7 +110,7 @@ export function Badge({ tone = "neutral", children }: { tone?: keyof typeof TONE
   return <span className={`tag inline-block rounded-[5px] border px-1.5 py-px leading-tight ${TONES[tone]}`}>{children}</span>;
 }
 
-/** Progresso: uma fileira de teclas, as acesas em laranja. */
+/** Progresso: uma fileira de teclas, as acesas em azul. */
 export function Progress({ value, label }: { value: number; label: string }) {
   const clamped = Math.min(100, Math.max(0, value));
   return (

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { Progress } from "../../components/ui";
 
-/** Uma placa de indicador: legenda serigrafada em cima e o número num display âmbar. */
+/** Uma placa de indicador: legenda serigrafada em cima e o número num display azul claro. */
 function Stat({ label, value, children, to }: { label: string; value: ReactNode; children?: ReactNode; to?: string }) {
   return (
     <div className="card relative flex min-w-0 flex-col gap-3 p-4 last:col-span-2 xl:last:col-span-1">

@@ -7,61 +7,61 @@
 /*
  * "Teclado vintage" (inspirado no Serenity UI, do escape-the-slop): o app é um objeto sobre a mesa.
  * A navegação é uma fileira de teclas fixa na base da tela, os botões são teclas com relevo que afundam,
- * os cartões são placas com legenda serigrafada, os números aparecem em displays âmbar e o progresso é
+ * os cartões são placas com legenda serigrafada, os números aparecem em displays azul claro e o progresso é
  * uma fileira de teclas acesas. Títulos em serifada de contraste (Instrument Serif), texto em Instrument Sans
- * e rótulos em mono. Sem gradiente, sem brilho e sem roxo. Dois temas: Bege (claro, padrão) e Grafite (escuro).
+ * e rótulos em mono. Sem gradiente, sem brilho e sem roxo. Dois temas, claro (padrão) e escuro, nas cores da identidade Bersdev: cinza, tinta e azul.
  * Os nomes dos tokens são os mesmos de antes, então as telas herdam as cores novas.
  */
 :root,
 [data-theme="light"] {
   color-scheme: light;
-  --canvas: #ebe3cf; /* a mesa */
-  --surface: #f7f1e1; /* placa */
-  --raised: #e0d6bd; /* rebaixo, campo */
-  --line: #cfc3a4;
-  --line-strong: #8c7b5a;
-  --key: #fbf7ea; /* tecla */
-  --key-edge: #b3a47f; /* lateral da tecla */
+  --canvas: #e9e8e4; /* a mesa: cinza do canal */
+  --surface: #ffffff; /* placa: branco */
+  --raised: #e9e8e4; /* rebaixo, campo e bloco vazio */
+  --line: #dcdad5; /* borda */
+  --line-strong: #8b8a86;
+  --key: #ffffff; /* tecla */
+  --key-edge: #b9b7b1; /* lateral da tecla */
   --key-hi: #ffffff; /* brilho do topo da tecla */
-  --ink: #2a2018;
-  --muted: #5c4f3b;
-  --faint: #6c6049;
-  --accent: #c8401a; /* tecla laranja */
-  --accent-edge: #8c2a0e;
-  --accent-ink: #b3360f;
+  --ink: #111015; /* tinta */
+  --muted: #333236; /* grafite */
+  --faint: #5e5e5e; /* cinza texto */
+  --accent: #1446c7; /* azul de destaque */
+  --accent-edge: #0d2f87;
+  --accent-ink: #1446c7;
   --on-accent: #ffffff;
-  --chart: #c8401a;
+  --chart: #1446c7;
   --ok: #2f6b3a;
   --danger: #b3261e;
-  --display: #2a2018; /* tela do display */
-  --display-ink: #ffc34d; /* âmbar */
-  --dot: #cfc3a4;
+  --display: #111015; /* tela do display */
+  --display-ink: #d6e0fa; /* azul claro */
+  --dot: #dcdad5;
   --glow: transparent;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --canvas: #1b1916;
-  --surface: #24211d;
-  --raised: #2e2a25;
-  --line: #3a352e;
-  --line-strong: #7b705c;
-  --key: #3a352e;
-  --key-edge: #0f0e0c;
-  --key-hi: #4d463b;
-  --ink: #f0e8d4;
-  --muted: #c4baa2;
-  --faint: #988e78;
-  --accent: #ff7a45;
-  --accent-edge: #a8421a;
-  --accent-ink: #ff9266;
-  --on-accent: #1b1916;
-  --chart: #ff7a45;
+  --canvas: #111015;
+  --surface: #1c1b20;
+  --raised: #28272c;
+  --line: #333236;
+  --line-strong: #6e6d73;
+  --key: #333236;
+  --key-edge: #070709;
+  --key-hi: #45444a;
+  --ink: #f6f5f2;
+  --muted: #dcdad5;
+  --faint: #9e9da2;
+  --accent: #3d68d8; /* o azul de destaque, clareado para aparecer no fundo escuro */
+  --accent-edge: #1446c7;
+  --accent-ink: #a3b8f5;
+  --on-accent: #ffffff;
+  --chart: #6a8ee8;
   --ok: #8fd49b;
   --danger: #ff8b7d;
-  --display: #0f0e0c;
-  --display-ink: #ffc34d;
-  --dot: #3a352e;
+  --display: #070709;
+  --display-ink: #d6e0fa;
+  --dot: #333236;
   --glow: transparent;
 }
 
@@ -310,7 +310,7 @@ body {
       radial-gradient(circle 3.5px at 14px calc(100% - 14px), var(--line-strong) 0 2.5px, transparent 3px),
       radial-gradient(circle 3.5px at calc(100% - 14px) calc(100% - 14px), var(--line-strong) 0 2.5px, transparent 3px);
   }
-  /* Display: tela escura com números âmbar. */
+  /* Display: tela escura com números em azul claro. */
   .display {
     border-radius: 10px;
     background: var(--display);
@@ -389,7 +389,7 @@ body {
     padding: 0 3px;
   }
 
-  /* Progresso: uma fileira de teclas; as acesas ficam laranja. */
+  /* Progresso: uma fileira de teclas; as acesas ficam azuis. */
   .blocks {
     position: relative;
     height: 12px;
@@ -427,7 +427,7 @@ dialog {
   color: var(--ink);
 }
 dialog::backdrop {
-  background: rgb(27 25 22 / 0.55);
+  background: rgb(17 16 21 / 0.55);
 }
 
 /* Carregador: três teclas que acendem em sequência. */
@@ -468,7 +468,7 @@ dialog::backdrop {
   }
 }
 
-/* A tecla da página aberta fica pressionada e laranja. */
+/* A tecla da página aberta fica pressionada e azul. */
 .btn[aria-current="page"] {
   border-color: var(--accent-edge);
   background: var(--accent);

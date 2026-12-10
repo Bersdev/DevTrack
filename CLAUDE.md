@@ -123,7 +123,7 @@ Produto:
 - Recuperação de senha não envia e-mail (precisa de um serviço como o Resend).
 - Conferir se `YOUTUBE_API_KEY` está configurada na Vercel (necessária para importar playlists).
 - Arrastar no Kanban: falta testar com mouse real.
-- Há PRs do Dependabot (FastAPI, Vite e outros) esperando revisão no GitHub.
+- Dependências atualizadas em 2026-12-09 (commit `fc323b6`). Ao atualizar o front, usar npm 11 ou mais novo: o npm 9 do Ubuntu apaga os campos `libc` do `package-lock.json`.
 - O build avisa que o JavaScript passa de 500 kB; dá para dividir por página (`lazy`).
 - Etapa 5 (GitHub, assistente de IA, relatórios, notificações) está só planejada.
 

@@ -75,7 +75,7 @@ function PrimaryCta({ children = "Começar grátis" }: { children?: ReactNode })
   );
 }
 
-/** Um teclado feito de teclas: as letras de "DEVTRACK" estão pressionadas e laranja. */
+/** Um teclado feito de teclas: as letras de "DEVTRACK" estão pressionadas e azuis. */
 function KeyboardArt() {
   const rows = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
   const lit = new Set("DEVTRACK");
@@ -106,7 +106,7 @@ function KeyboardArt() {
   );
 }
 
-/** Painel de exemplo (dados identificados como tal): displays âmbar e barras de tecla. */
+/** Painel de exemplo (dados identificados como tal): displays azul claro e barras de tecla. */
 function ProductPreview() {
   const week = [35, 60, 20, 90, 75, 45, 110];
   const days = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];

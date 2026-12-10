@@ -99,7 +99,7 @@ export function initials(name: string) {
     .join("");
 }
 
-/** Bege = "light", Grafite = "dark". Sem preferência salva, o padrão é o Bege. */
+/** Cinza = "light", Grafite = "dark". Sem preferência salva, o padrão é o Cinza. */
 function resolveTheme(theme: Settings["theme"]): "dark" | "light" {
   if (theme !== "system") return theme;
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
@@ -145,7 +145,7 @@ function useLevel() {
   return { ...data, percent, missing: Math.max(0, data.next_level_xp - data.xp) };
 }
 
-/** Nível e XP reais, num display âmbar no canto do cabeçalho. */
+/** Nível e XP reais, num display azul claro no canto do cabeçalho. */
 function LevelDisplay() {
   const level = useLevel();
   if (!level) return null;
@@ -167,7 +167,7 @@ function LevelDisplay() {
   );
 }
 
-/** Uma tecla do teclado de navegação: a tecla da página aberta fica pressionada e laranja. */
+/** Uma tecla do teclado de navegação: a tecla da página aberta fica pressionada e azul. */
 function NavKey({ to, label, icon: Icon, shortcut }: { to: string; label: string; icon: ComponentType<{ size?: number }>; shortcut?: number }) {
   return (
     <NavLink

@@ -121,7 +121,7 @@ export function SettingsPage() {
                 onChange={(event) => update.mutate({ theme: event.target.value as Settings["theme"] })}
                 choices={[
                   ["dark", "Grafite (escuro)"],
-                  ["light", "Bege (claro)"],
+                  ["light", "Cinza (claro)"],
                   ["system", "Igual ao sistema"],
                 ]}
               />
