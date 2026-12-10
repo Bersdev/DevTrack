@@ -1,7 +1,7 @@
 # Dependências da API. A Vercel instala este arquivo; localmente, use backend/requirements-dev.txt.
 fastapi==0.163.1
 uvicorn==0.54.0
-sqlalchemy==2.1.8
+sqlalchemy==2.1.10
 alembic==1.20.1
 pydantic-settings==2.16.3
 argon2-cffi==25.1.0
