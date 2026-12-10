@@ -53,50 +53,46 @@ exercicios/              # atividades de estudo
 
 ## Como executar
 
-Requisitos: Windows com PowerShell, Python 3.15, Node.js 26 e Git. Execute os comandos a partir da raiz do projeto.
+Requisitos: Python 3.12 ou mais novo, Node.js 22.22 ou mais novo e Git. No Ubuntu:
 
-O ambiente virtual fica fora da pasta do projeto porque ela está no OneDrive, que tentaria sincronizar milhares de arquivos.
+```bash
+sudo apt install git nodejs npm python3-venv
+```
+
+Execute os comandos a partir da raiz do projeto. No Windows, troque `.venv/bin/` por `.venv\Scripts\`.
 
 ### Backend
 
-**1. Criar o ambiente virtual (apenas uma vez)**
+**1. Criar o ambiente virtual e instalar as dependências (apenas uma vez)**
 
-```powershell
-python -m venv "$env:LOCALAPPDATA\DevTrack\venv"
+```bash
+python3 -m venv .venv
 ```
 
-**2. Guardar o caminho do Python do ambiente (em cada terminal novo)**
-
-```powershell
-$py = "$env:LOCALAPPDATA\DevTrack\venv\Scripts\python.exe"
+```bash
+.venv/bin/pip install -r backend/requirements-dev.txt
 ```
 
-**3. Instalar as dependências**
+**2. Configurar (opcional)**
 
-```powershell
-& $py -m pip install -r backend\requirements-dev.txt
+Copie `backend/.env.example` para `backend/.env`. Sem `DATABASE_URL`, o app usa SQLite em `~/.local/share/DevTrack` (no Windows, em `%LOCALAPPDATA%\DevTrack`). Para a importação com IA, coloque sua chave em `GROQ_API_KEY`. O `.env` nunca vai para o GitHub.
+
+**3. Criar as tabelas**
+
+```bash
+.venv/bin/python -m alembic -c backend/alembic.ini upgrade head
 ```
 
-**4. Configurar (opcional)**
+**4. Executar os testes**
 
-Copie `backend/.env.example` para `backend/.env`. Sem `.env`, o app usa SQLite em `%LOCALAPPDATA%\DevTrack`. Para a importação com IA, coloque sua chave em `GROQ_API_KEY`. O `.env` nunca vai para o GitHub.
-
-**5. Criar as tabelas**
-
-```powershell
-& $py -m alembic -c backend\alembic.ini upgrade head
+```bash
+.venv/bin/python -m pytest backend
 ```
 
-**6. Executar os testes**
+**5. Iniciar a API**
 
-```powershell
-& $py -m pytest backend
-```
-
-**7. Iniciar a API**
-
-```powershell
-& $py -m uvicorn app.main:app --app-dir backend --reload
+```bash
+.venv/bin/python -m uvicorn app.main:app --app-dir backend --reload
 ```
 
 A documentação interativa fica em `http://127.0.0.1:8000/docs`.
@@ -105,19 +101,19 @@ A documentação interativa fica em `http://127.0.0.1:8000/docs`.
 
 **1. Instalar as dependências (apenas uma vez)**
 
-```powershell
-npm --prefix frontend install
+```bash
+npm --prefix frontend ci
 ```
 
 **2. Executar os testes**
 
-```powershell
+```bash
 npm --prefix frontend test
 ```
 
 **3. Iniciar a interface**
 
-```powershell
+```bash
 npm --prefix frontend run dev
 ```
 

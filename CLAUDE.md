@@ -2,7 +2,62 @@
 
 O produto se chama **DevTrack** (antes, Build in Public; renomeado em 2026-11-13, e o repositório, o domínio e as pastas em 2026-11-28).
 
-Responda em português do Brasil. A especificação completa está em `docs/PRODUCT.md`; o estado do trabalho, em `docs/ROADMAP.md`.
+Responda em português do Brasil. A especificação completa está em `docs/PRODUCT.md`; o estado do trabalho, em `docs/ROADMAP.md`; onde a última sessão de produto parou, em `docs/CONTINUAR.md`.
+
+## Descrição
+
+Plataforma web para estudantes de programação registrarem e acompanharem a própria evolução: sessões de estudo, diário, cursos e vídeos do YouTube, cronograma, mapas de roadmap, projetos, tarefas, metas, gamificação, caderno, plano (fases, pipelines, metas de horas), posts e vagas (substitui o Notion do estudante).
+
+Publicado em https://devtrack-estudos.vercel.app · Repositório: `Bersdev/DevTrack` (público).
+
+## Stack
+
+- **Backend:** Python, FastAPI, SQLAlchemy 2, Alembic, Pydantic, pytest. API em `/api/v1`, saúde em `/health`.
+- **Front-end:** React 19, TypeScript, Vite, React Router, TanStack Query, Tailwind CSS 4, Vitest.
+- **Banco:** SQLite local (`~/.local/share/DevTrack/devtrack.db`), PostgreSQL (Neon) em produção.
+- **Externos:** Groq (IA da importação) e YouTube Data API.
+- **Hospedagem:** Vercel (`vercel.json`, `api/index.py`).
+
+## Como rodar e testar
+
+Ambiente atual: Ubuntu 26.04 (migrado do Windows em 2026-12-09), Python 3.14 em `.venv/`, Node 22. A Vercel usa Python 3.12 (`.python-version`). Executar a partir da raiz.
+
+Preparar (uma vez):
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r backend/requirements-dev.txt
+npm --prefix frontend ci
+.venv/bin/python -m alembic -c backend/alembic.ini upgrade head
+```
+
+Rodar (dois terminais; abrir http://localhost:5173):
+
+```bash
+.venv/bin/python -m uvicorn app.main:app --app-dir backend --reload
+```
+
+```bash
+npm --prefix frontend run dev
+```
+
+Testar (referência em 2026-12-09: 419 no backend, 117 no front):
+
+```bash
+.venv/bin/python -m pytest backend
+```
+
+```bash
+npm --prefix frontend test
+```
+
+```bash
+npm --prefix frontend run build
+```
+
+Exercícios: `.venv/bin/python exercicios/diagnostico.py` e `.venv/bin/python -m pytest exercicios/atividade_01`.
+
+Depois de criar uma migração, rodar o `alembic upgrade head` no banco local (a produção aplica sozinha).
 
 ## Escopo
 
@@ -30,14 +85,16 @@ Trabalhar em partes pequenas. Não escrever centenas de linhas sem explicação.
 - **Durante:** escrever o teste primeiro, vê-lo falhar e então implementar. Evitar alterações fora do escopo.
 - **Depois:** dizer como executar, rodar os testes e relatar o que passou e o que falhou.
 - **Estados:** diferenciar Planejado, Em desenvolvimento, Implementado, Testado e Validado. Nunca dizer que algo funciona sem verificar.
-- **Dependências:** explicar a finalidade antes de instalar. Não adicionar por conveniência.
+- **Dependências:** explicar a finalidade antes de instalar. Não adicionar por conveniência. Avisar antes de instalar qualquer coisa fora do projeto.
 - **Comandos destrutivos:** explicar o impacto e obter confirmação.
-- **Git:** só fazer commit ou push quando o estudante pedir.
+- **Git:** só fazer commit ou push quando o estudante pedir. Push na `main` publica em produção.
+- **Backup da migração:** `~/Documents/Migração Ubuntu 2` é somente leitura; nunca alterar ou apagar.
 - **Fim de sessão:** resumir o que foi feito, arquivos alterados, testes executados, problemas encontrados, conceitos trabalhados e próxima tarefa.
 
 ## Segurança
 
-- Segredos apenas em variáveis de ambiente; nunca no frontend ou no repositório.
+- Segredos apenas em variáveis de ambiente; nunca no frontend ou no repositório. Nunca exibir os valores.
+- `backend/.env` (local) e `.env.local` (credenciais da Neon de **produção**, baixadas pela Vercel) são ignorados pelo Git. Não usar o `.env.local` para testar.
 - Validar entradas e autorizar no backend; o frontend não é barreira de segurança.
 - Toda consulta a dados de usuário filtra por `user_id`.
 - Senhas somente com hash apropriado.
@@ -45,23 +102,31 @@ Trabalhar em partes pequenas. Não escrever centenas de linhas sem explicação.
 
 ## Estrutura e convenções
 
-- `backend/app/main.py` cria a aplicação; `backend/app/modules/<area>/` terá `router.py`, `schemas.py`, `models.py` e `service.py`. Detalhes em `docs/ARCHITECTURE.md`.
-- `frontend/src/` tem `components/` (reutilizáveis), `lib/` (API, tipos, formatação) e `pages/`. As cores são tokens em `index.css`.
+- `backend/app/main.py` cria a aplicação; `backend/app/modules/<area>/` tem `router.py`, `schemas.py`, `models.py` e `service.py`. Detalhes em `docs/ARCHITECTURE.md`.
+- `frontend/src/` tem `components/` (reutilizáveis), `lib/` (API, tipos, formatação; testes ao lado) e `pages/`. As cores são tokens em `index.css`.
 - Código em inglês nos módulos do produto (tabelas, rotas, campos). Nomes de testes e exercícios podem ficar em português, para facilitar o aprendizado.
 - Duração sempre em minutos inteiros.
+- Sessões de estudo com data futura são recusadas: testes usam datas passadas.
+- SQLite com `foreign_keys=ON`: o modo batch do Alembic apaga em cascata o que depende da tabela recriada. Para colunas com chave estrangeira, usar `ALTER TABLE ADD COLUMN ... REFERENCES` (ver migração 0008).
+- `npx tsc -b` gera `frontend/tsconfig.tsbuildinfo`: apagar, não versionar.
+- Os arquivos vindos do Windows têm CRLF no disco; o repositório guarda LF. Este clone usa `core.autocrlf=input`.
 
-## Comandos
+## Pendências (em 2026-12-09)
 
-O ambiente virtual fica fora do OneDrive. Executar a partir da raiz do projeto, em PowerShell:
+Migração:
+- Trabalhar a partir da `main`. A `backup-migracao` só acrescenta duas cópias de `linkedin-miniatura.png`, que ficam no disco sem versionar.
+- O SQLite local do Windows não veio no backup; o banco local começou vazio. A produção não foi afetada.
 
-```powershell
-$py = "$env:LOCALAPPDATA\DevTrack\venv\Scripts\python.exe"
-& $py -m pytest backend
-& $py -m uvicorn app.main:app --app-dir backend --reload
-& $py exercicios\diagnostico.py
-npm --prefix frontend test
-npm --prefix frontend run build
-npm --prefix frontend run dev
-```
+Produto:
+- Estudante: comparar os dados importados com o Notion antes de abandoná-lo e marcar como ativo o livro que estiver lendo.
+- **Não reimportar `devtrack-notion-completo.json`** em produção: recriaria o curso "CS50x" e as 12 semanas (ver `docs/CONTINUAR.md`).
+- Recuperação de senha não envia e-mail (precisa de um serviço como o Resend).
+- Conferir se `YOUTUBE_API_KEY` está configurada na Vercel (necessária para importar playlists).
+- Arrastar no Kanban: falta testar com mouse real.
+- Há PRs do Dependabot (FastAPI, Vite e outros) esperando revisão no GitHub.
+- O build avisa que o JavaScript passa de 500 kB; dá para dividir por página (`lazy`).
+- Etapa 5 (GitHub, assistente de IA, relatórios, notificações) está só planejada.
 
-Windows PowerShell 5.1 remove aspas duplas de argumentos passados a executáveis: scripts Python com aspas devem ser arquivos, não `python -c`.
+Estudo:
+- `exercicios/diagnostico.py` e a Atividade 1 aguardam o estudante.
+- 4 perguntas de compreensão da sessão de 2026-12-03 sem resposta.
